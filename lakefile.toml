@@ -1,0 +1,10 @@
+name = "kaze-protocol"
+version = "0.1.0"
+defaultTargets = ["Kaze"]
+
+[[lean_lib]]
+name = "Kaze"
+
+[[lean_exe]]
+name = "check"
+root = "Check"
