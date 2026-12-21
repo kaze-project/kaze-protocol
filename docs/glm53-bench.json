@@ -1,0 +1,2241 @@
+{
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "cpu": "AMD Eng Sample: 100-000000894-04",
+  "affinity": [
+    7
+  ],
+  "lean": "Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "native": [
+    {
+      "case": "turns",
+      "mode": "batch",
+      "width": 1,
+      "count": 2000,
+      "median": {
+        "tokens": 1150000,
+        "elapsedNs": 222686731,
+        "peakKiB": 13860,
+        "tokensPerSecond": 5164205,
+        "outputBytes": 3066000,
+        "timedOperations": 1200,
+        "p50ns": 1963,
+        "p95ns": 38419,
+        "p99ns": 39129,
+        "maxNs": 42805,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1150000,
+          "elapsedNs": 222686731,
+          "peakKiB": 13848,
+          "tokensPerSecond": 5164205,
+          "outputBytes": 3066000,
+          "timedOperations": 1200,
+          "p50ns": 1992,
+          "p95ns": 38588,
+          "p99ns": 39350,
+          "maxNs": 42414,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1150000,
+          "elapsedNs": 222973887,
+          "peakKiB": 14000,
+          "tokensPerSecond": 5157554,
+          "outputBytes": 3066000,
+          "timedOperations": 1200,
+          "p50ns": 1963,
+          "p95ns": 38419,
+          "p99ns": 39029,
+          "maxNs": 42805,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1150000,
+          "elapsedNs": 221431759,
+          "peakKiB": 13860,
+          "tokensPerSecond": 5193473,
+          "outputBytes": 3066000,
+          "timedOperations": 1200,
+          "p50ns": 1963,
+          "p95ns": 38388,
+          "p99ns": 39129,
+          "maxNs": 43166,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "turns",
+      "mode": "stream",
+      "width": 1,
+      "count": 2000,
+      "median": {
+        "tokens": 1150000,
+        "elapsedNs": 295634780,
+        "peakKiB": 18036,
+        "tokensPerSecond": 3889934,
+        "outputBytes": 3066000,
+        "timedOperations": 46000,
+        "p50ns": 220,
+        "p95ns": 661,
+        "p99ns": 1212,
+        "maxNs": 7662,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1150000,
+          "elapsedNs": 293411990,
+          "peakKiB": 18036,
+          "tokensPerSecond": 3919403,
+          "outputBytes": 3066000,
+          "timedOperations": 46000,
+          "p50ns": 220,
+          "p95ns": 661,
+          "p99ns": 1232,
+          "maxNs": 7662,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1150000,
+          "elapsedNs": 295634780,
+          "peakKiB": 18120,
+          "tokensPerSecond": 3889934,
+          "outputBytes": 3066000,
+          "timedOperations": 46000,
+          "p50ns": 220,
+          "p95ns": 651,
+          "p99ns": 1212,
+          "maxNs": 8794,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1150000,
+          "elapsedNs": 296516106,
+          "peakKiB": 18036,
+          "tokensPerSecond": 3878372,
+          "outputBytes": 3066000,
+          "timedOperations": 46000,
+          "p50ns": 221,
+          "p95ns": 661,
+          "p99ns": 1212,
+          "maxNs": 6730,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "turns",
+      "mode": "stream",
+      "width": 8,
+      "count": 2000,
+      "median": {
+        "tokens": 1150000,
+        "elapsedNs": 236059115,
+        "peakKiB": 14024,
+        "tokensPerSecond": 4871661,
+        "outputBytes": 3066000,
+        "timedOperations": 6400,
+        "p50ns": 1342,
+        "p95ns": 3075,
+        "p99ns": 5127,
+        "maxNs": 8844,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1150000,
+          "elapsedNs": 236059115,
+          "peakKiB": 14144,
+          "tokensPerSecond": 4871661,
+          "outputBytes": 3066000,
+          "timedOperations": 6400,
+          "p50ns": 1342,
+          "p95ns": 3035,
+          "p99ns": 5068,
+          "maxNs": 8844,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1150000,
+          "elapsedNs": 236033146,
+          "peakKiB": 14024,
+          "tokensPerSecond": 4872197,
+          "outputBytes": 3066000,
+          "timedOperations": 6400,
+          "p50ns": 1342,
+          "p95ns": 3075,
+          "p99ns": 5198,
+          "maxNs": 9384,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1150000,
+          "elapsedNs": 236155923,
+          "peakKiB": 13980,
+          "tokensPerSecond": 4869664,
+          "outputBytes": 3066000,
+          "timedOperations": 6400,
+          "p50ns": 1342,
+          "p95ns": 3084,
+          "p99ns": 5127,
+          "maxNs": 6540,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "turns",
+      "mode": "stream",
+      "width": 16,
+      "count": 2000,
+      "median": {
+        "tokens": 1150000,
+        "elapsedNs": 227650167,
+        "peakKiB": 13944,
+        "tokensPerSecond": 5051610,
+        "outputBytes": 3066000,
+        "timedOperations": 3520,
+        "p50ns": 2544,
+        "p95ns": 4857,
+        "p99ns": 8142,
+        "maxNs": 10145,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1150000,
+          "elapsedNs": 272304729,
+          "peakKiB": 14028,
+          "tokensPerSecond": 4223209,
+          "outputBytes": 3066000,
+          "timedOperations": 3520,
+          "p50ns": 2874,
+          "p95ns": 5257,
+          "p99ns": 8613,
+          "maxNs": 11258,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1150000,
+          "elapsedNs": 227650167,
+          "peakKiB": 13944,
+          "tokensPerSecond": 5051610,
+          "outputBytes": 3066000,
+          "timedOperations": 3520,
+          "p50ns": 2534,
+          "p95ns": 4777,
+          "p99ns": 8113,
+          "maxNs": 8813,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1150000,
+          "elapsedNs": 227282009,
+          "peakKiB": 13876,
+          "tokensPerSecond": 5059793,
+          "outputBytes": 3066000,
+          "timedOperations": 3520,
+          "p50ns": 2544,
+          "p95ns": 4857,
+          "p99ns": 8142,
+          "maxNs": 10145,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "turns",
+      "mode": "stream",
+      "width": 64,
+      "count": 2000,
+      "median": {
+        "tokens": 1150000,
+        "elapsedNs": 218389516,
+        "peakKiB": 13844,
+        "tokensPerSecond": 5265820,
+        "outputBytes": 3066000,
+        "timedOperations": 1520,
+        "p50ns": 3966,
+        "p95ns": 13510,
+        "p99ns": 14031,
+        "maxNs": 18287,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1150000,
+          "elapsedNs": 218389516,
+          "peakKiB": 13844,
+          "tokensPerSecond": 5265820,
+          "outputBytes": 3066000,
+          "timedOperations": 1520,
+          "p50ns": 3966,
+          "p95ns": 13611,
+          "p99ns": 14051,
+          "maxNs": 17486,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1150000,
+          "elapsedNs": 219902882,
+          "peakKiB": 13756,
+          "tokensPerSecond": 5229581,
+          "outputBytes": 3066000,
+          "timedOperations": 1520,
+          "p50ns": 3997,
+          "p95ns": 13510,
+          "p99ns": 14031,
+          "maxNs": 18558,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1150000,
+          "elapsedNs": 218383217,
+          "peakKiB": 13968,
+          "tokensPerSecond": 5265972,
+          "outputBytes": 3066000,
+          "timedOperations": 1520,
+          "p50ns": 3936,
+          "p95ns": 13470,
+          "p99ns": 13931,
+          "maxNs": 18287,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "turns",
+      "mode": "collect",
+      "width": 1,
+      "count": 2000,
+      "median": {
+        "tokens": 1150000,
+        "elapsedNs": 330370685,
+        "peakKiB": 18160,
+        "tokensPerSecond": 3480938,
+        "outputBytes": 3066000,
+        "timedOperations": 46000,
+        "p50ns": 250,
+        "p95ns": 711,
+        "p99ns": 1242,
+        "maxNs": 9224,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1150000,
+          "elapsedNs": 330370685,
+          "peakKiB": 18192,
+          "tokensPerSecond": 3480938,
+          "outputBytes": 3066000,
+          "timedOperations": 46000,
+          "p50ns": 251,
+          "p95ns": 721,
+          "p99ns": 1312,
+          "maxNs": 10696,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1150000,
+          "elapsedNs": 330636698,
+          "peakKiB": 18160,
+          "tokensPerSecond": 3478137,
+          "outputBytes": 3066000,
+          "timedOperations": 46000,
+          "p50ns": 250,
+          "p95ns": 711,
+          "p99ns": 1232,
+          "maxNs": 7000,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1150000,
+          "elapsedNs": 328815076,
+          "peakKiB": 18032,
+          "tokensPerSecond": 3497406,
+          "outputBytes": 3066000,
+          "timedOperations": 46000,
+          "p50ns": 250,
+          "p95ns": 701,
+          "p99ns": 1242,
+          "maxNs": 9224,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "turns",
+      "mode": "collect",
+      "width": 16,
+      "count": 2000,
+      "median": {
+        "tokens": 1150000,
+        "elapsedNs": 244235153,
+        "peakKiB": 14028,
+        "tokensPerSecond": 4708576,
+        "outputBytes": 3066000,
+        "timedOperations": 3520,
+        "p50ns": 2794,
+        "p95ns": 5197,
+        "p99ns": 8453,
+        "maxNs": 12689,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1150000,
+          "elapsedNs": 242568306,
+          "peakKiB": 14028,
+          "tokensPerSecond": 4740932,
+          "outputBytes": 3066000,
+          "timedOperations": 3520,
+          "p50ns": 2755,
+          "p95ns": 5168,
+          "p99ns": 8442,
+          "maxNs": 12549,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1150000,
+          "elapsedNs": 244235153,
+          "peakKiB": 14084,
+          "tokensPerSecond": 4708576,
+          "outputBytes": 3066000,
+          "timedOperations": 3520,
+          "p50ns": 2794,
+          "p95ns": 5197,
+          "p99ns": 8453,
+          "maxNs": 12689,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1150000,
+          "elapsedNs": 247253118,
+          "peakKiB": 13988,
+          "tokensPerSecond": 4651104,
+          "outputBytes": 3066000,
+          "timedOperations": 3520,
+          "p50ns": 2854,
+          "p95ns": 5288,
+          "p99ns": 8543,
+          "maxNs": 13260,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "turns",
+      "mode": "sink",
+      "width": 16,
+      "count": 2000,
+      "median": {
+        "tokens": 1150000,
+        "elapsedNs": 191882600,
+        "peakKiB": 13956,
+        "tokensPerSecond": 5993247,
+        "outputBytes": 3066000,
+        "timedOperations": 3520,
+        "p50ns": 2153,
+        "p95ns": 4527,
+        "p99ns": 7841,
+        "maxNs": 11567,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1150000,
+          "elapsedNs": 190936324,
+          "peakKiB": 14092,
+          "tokensPerSecond": 6022950,
+          "outputBytes": 3066000,
+          "timedOperations": 3520,
+          "p50ns": 2144,
+          "p95ns": 4527,
+          "p99ns": 7732,
+          "maxNs": 11567,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1150000,
+          "elapsedNs": 194854595,
+          "peakKiB": 13956,
+          "tokensPerSecond": 5901836,
+          "outputBytes": 3066000,
+          "timedOperations": 3520,
+          "p50ns": 2184,
+          "p95ns": 4637,
+          "p99ns": 7852,
+          "maxNs": 11046,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1150000,
+          "elapsedNs": 191882600,
+          "peakKiB": 13932,
+          "tokensPerSecond": 5993247,
+          "outputBytes": 3066000,
+          "timedOperations": 3520,
+          "p50ns": 2153,
+          "p95ns": 4517,
+          "p99ns": 7841,
+          "maxNs": 12339,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "coding",
+      "mode": "batch",
+      "width": 1,
+      "count": 142,
+      "median": {
+        "tokens": 1156732,
+        "elapsedNs": 164435816,
+        "peakKiB": 18120,
+        "tokensPerSecond": 7034550,
+        "outputBytes": 3694556,
+        "timedOperations": 60,
+        "p50ns": 205282,
+        "p95ns": 636235,
+        "p99ns": 648814,
+        "maxNs": 648814,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1156732,
+          "elapsedNs": 167641197,
+          "peakKiB": 18092,
+          "tokensPerSecond": 6900046,
+          "outputBytes": 3694556,
+          "timedOperations": 60,
+          "p50ns": 205872,
+          "p95ns": 664468,
+          "p99ns": 673291,
+          "maxNs": 673291,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1156732,
+          "elapsedNs": 163792461,
+          "peakKiB": 18120,
+          "tokensPerSecond": 7062180,
+          "outputBytes": 3694556,
+          "timedOperations": 60,
+          "p50ns": 202637,
+          "p95ns": 633941,
+          "p99ns": 648814,
+          "maxNs": 648814,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1156732,
+          "elapsedNs": 164435816,
+          "peakKiB": 18236,
+          "tokensPerSecond": 7034550,
+          "outputBytes": 3694556,
+          "timedOperations": 60,
+          "p50ns": 205282,
+          "p95ns": 636235,
+          "p99ns": 647492,
+          "maxNs": 647492,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "coding",
+      "mode": "stream",
+      "width": 1,
+      "count": 142,
+      "median": {
+        "tokens": 1156732,
+        "elapsedNs": 253227126,
+        "peakKiB": 20100,
+        "tokensPerSecond": 4567962,
+        "outputBytes": 3694556,
+        "timedOperations": 97752,
+        "p50ns": 220,
+        "p95ns": 330,
+        "p99ns": 400,
+        "maxNs": 28323,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1156732,
+          "elapsedNs": 253218022,
+          "peakKiB": 19984,
+          "tokensPerSecond": 4568126,
+          "outputBytes": 3694556,
+          "timedOperations": 97752,
+          "p50ns": 220,
+          "p95ns": 330,
+          "p99ns": 391,
+          "maxNs": 36936,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1156732,
+          "elapsedNs": 256408449,
+          "peakKiB": 20132,
+          "tokensPerSecond": 4511286,
+          "outputBytes": 3694556,
+          "timedOperations": 97752,
+          "p50ns": 220,
+          "p95ns": 330,
+          "p99ns": 411,
+          "maxNs": 10647,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1156732,
+          "elapsedNs": 253227126,
+          "peakKiB": 20100,
+          "tokensPerSecond": 4567962,
+          "outputBytes": 3694556,
+          "timedOperations": 97752,
+          "p50ns": 220,
+          "p95ns": 331,
+          "p99ns": 400,
+          "maxNs": 28323,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "coding",
+      "mode": "stream",
+      "width": 8,
+      "count": 142,
+      "median": {
+        "tokens": 1156732,
+        "elapsedNs": 185208221,
+        "peakKiB": 18084,
+        "tokensPerSecond": 6245575,
+        "outputBytes": 3694556,
+        "timedOperations": 12252,
+        "p50ns": 1132,
+        "p95ns": 1883,
+        "p99ns": 2134,
+        "maxNs": 7902,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1156732,
+          "elapsedNs": 185208221,
+          "peakKiB": 18060,
+          "tokensPerSecond": 6245575,
+          "outputBytes": 3694556,
+          "timedOperations": 12252,
+          "p50ns": 1142,
+          "p95ns": 1902,
+          "p99ns": 2143,
+          "maxNs": 6930,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1156732,
+          "elapsedNs": 186013912,
+          "peakKiB": 18144,
+          "tokensPerSecond": 6218524,
+          "outputBytes": 3694556,
+          "timedOperations": 12252,
+          "p50ns": 1132,
+          "p95ns": 1883,
+          "p99ns": 2123,
+          "maxNs": 78569,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1156732,
+          "elapsedNs": 184270378,
+          "peakKiB": 18084,
+          "tokensPerSecond": 6277362,
+          "outputBytes": 3694556,
+          "timedOperations": 12252,
+          "p50ns": 1132,
+          "p95ns": 1872,
+          "p99ns": 2134,
+          "maxNs": 7902,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "coding",
+      "mode": "stream",
+      "width": 16,
+      "count": 142,
+      "median": {
+        "tokens": 1156732,
+        "elapsedNs": 175468954,
+        "peakKiB": 18056,
+        "tokensPerSecond": 6592231,
+        "outputBytes": 3694556,
+        "timedOperations": 6144,
+        "p50ns": 2113,
+        "p95ns": 3555,
+        "p99ns": 3936,
+        "maxNs": 11668,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1156732,
+          "elapsedNs": 175468954,
+          "peakKiB": 18024,
+          "tokensPerSecond": 6592231,
+          "outputBytes": 3694556,
+          "timedOperations": 6144,
+          "p50ns": 2113,
+          "p95ns": 3576,
+          "p99ns": 3996,
+          "maxNs": 9073,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1156732,
+          "elapsedNs": 173971394,
+          "peakKiB": 18056,
+          "tokensPerSecond": 6648978,
+          "outputBytes": 3694556,
+          "timedOperations": 6144,
+          "p50ns": 2113,
+          "p95ns": 3525,
+          "p99ns": 3886,
+          "maxNs": 11668,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1156732,
+          "elapsedNs": 176036084,
+          "peakKiB": 18188,
+          "tokensPerSecond": 6570993,
+          "outputBytes": 3694556,
+          "timedOperations": 6144,
+          "p50ns": 2113,
+          "p95ns": 3555,
+          "p99ns": 3936,
+          "maxNs": 24157,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "coding",
+      "mode": "stream",
+      "width": 64,
+      "count": 142,
+      "median": {
+        "tokens": 1156732,
+        "elapsedNs": 165049097,
+        "peakKiB": 18088,
+        "tokensPerSecond": 7008411,
+        "outputBytes": 3694556,
+        "timedOperations": 1560,
+        "p50ns": 7642,
+        "p95ns": 13360,
+        "p99ns": 14432,
+        "maxNs": 27832,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1156732,
+          "elapsedNs": 165049097,
+          "peakKiB": 18124,
+          "tokensPerSecond": 7008411,
+          "outputBytes": 3694556,
+          "timedOperations": 1560,
+          "p50ns": 7562,
+          "p95ns": 13360,
+          "p99ns": 14432,
+          "maxNs": 18208,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1156732,
+          "elapsedNs": 169932951,
+          "peakKiB": 18088,
+          "tokensPerSecond": 6806990,
+          "outputBytes": 3694556,
+          "timedOperations": 1560,
+          "p50ns": 7832,
+          "p95ns": 13901,
+          "p99ns": 15013,
+          "maxNs": 27832,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1156732,
+          "elapsedNs": 163455540,
+          "peakKiB": 18004,
+          "tokensPerSecond": 7076737,
+          "outputBytes": 3694556,
+          "timedOperations": 1560,
+          "p50ns": 7642,
+          "p95ns": 12999,
+          "p99ns": 13931,
+          "maxNs": 40762,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "coding",
+      "mode": "collect",
+      "width": 1,
+      "count": 142,
+      "median": {
+        "tokens": 1156732,
+        "elapsedNs": 281740938,
+        "peakKiB": 20192,
+        "tokensPerSecond": 4105658,
+        "outputBytes": 3694556,
+        "timedOperations": 97752,
+        "p50ns": 251,
+        "p95ns": 371,
+        "p99ns": 450,
+        "maxNs": 20000,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1156732,
+          "elapsedNs": 284454741,
+          "peakKiB": 20192,
+          "tokensPerSecond": 4066488,
+          "outputBytes": 3694556,
+          "timedOperations": 97752,
+          "p50ns": 251,
+          "p95ns": 380,
+          "p99ns": 461,
+          "maxNs": 26170,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1156732,
+          "elapsedNs": 281740938,
+          "peakKiB": 20148,
+          "tokensPerSecond": 4105658,
+          "outputBytes": 3694556,
+          "timedOperations": 97752,
+          "p50ns": 250,
+          "p95ns": 371,
+          "p99ns": 450,
+          "maxNs": 6280,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1156732,
+          "elapsedNs": 280070545,
+          "peakKiB": 20284,
+          "tokensPerSecond": 4130145,
+          "outputBytes": 3694556,
+          "timedOperations": 97752,
+          "p50ns": 251,
+          "p95ns": 370,
+          "p99ns": 441,
+          "maxNs": 20000,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "coding",
+      "mode": "collect",
+      "width": 16,
+      "count": 142,
+      "median": {
+        "tokens": 1156732,
+        "elapsedNs": 176790708,
+        "peakKiB": 17980,
+        "tokensPerSecond": 6542945,
+        "outputBytes": 3694556,
+        "timedOperations": 6144,
+        "p50ns": 2143,
+        "p95ns": 3596,
+        "p99ns": 4076,
+        "maxNs": 10125,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1156732,
+          "elapsedNs": 176742525,
+          "peakKiB": 18196,
+          "tokensPerSecond": 6544729,
+          "outputBytes": 3694556,
+          "timedOperations": 6144,
+          "p50ns": 2134,
+          "p95ns": 3595,
+          "p99ns": 4056,
+          "maxNs": 12769,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1156732,
+          "elapsedNs": 176790708,
+          "peakKiB": 17980,
+          "tokensPerSecond": 6542945,
+          "outputBytes": 3694556,
+          "timedOperations": 6144,
+          "p50ns": 2143,
+          "p95ns": 3596,
+          "p99ns": 4137,
+          "maxNs": 8964,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1156732,
+          "elapsedNs": 178351685,
+          "peakKiB": 17956,
+          "tokensPerSecond": 6485680,
+          "outputBytes": 3694556,
+          "timedOperations": 6144,
+          "p50ns": 2144,
+          "p95ns": 3605,
+          "p99ns": 4076,
+          "maxNs": 10125,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "coding",
+      "mode": "sink",
+      "width": 16,
+      "count": 142,
+      "median": {
+        "tokens": 1156732,
+        "elapsedNs": 139684031,
+        "peakKiB": 18016,
+        "tokensPerSecond": 8281061,
+        "outputBytes": 3694556,
+        "timedOperations": 6144,
+        "p50ns": 1783,
+        "p95ns": 2974,
+        "p99ns": 3275,
+        "maxNs": 9614,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1156732,
+          "elapsedNs": 139684031,
+          "peakKiB": 18152,
+          "tokensPerSecond": 8281061,
+          "outputBytes": 3694556,
+          "timedOperations": 6144,
+          "p50ns": 1793,
+          "p95ns": 2974,
+          "p99ns": 3275,
+          "maxNs": 9614,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1156732,
+          "elapsedNs": 140520789,
+          "peakKiB": 18016,
+          "tokensPerSecond": 8231749,
+          "outputBytes": 3694556,
+          "timedOperations": 6144,
+          "p50ns": 1783,
+          "p95ns": 3035,
+          "p99ns": 3385,
+          "maxNs": 10777,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1156732,
+          "elapsedNs": 139325697,
+          "peakKiB": 17972,
+          "tokensPerSecond": 8302359,
+          "outputBytes": 3694556,
+          "timedOperations": 6144,
+          "p50ns": 1762,
+          "p95ns": 2955,
+          "p99ns": 3245,
+          "maxNs": 7451,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "text",
+      "mode": "stream",
+      "width": 16,
+      "count": 10000,
+      "median": {
+        "tokens": 10002,
+        "elapsedNs": 963300,
+        "peakKiB": 11896,
+        "tokensPerSecond": 10383058,
+        "outputBytes": 50000,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 2644
+      },
+      "samples": [
+        {
+          "tokens": 10002,
+          "elapsedNs": 963300,
+          "peakKiB": 11896,
+          "tokensPerSecond": 10383058,
+          "outputBytes": 50000,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 3125
+        },
+        {
+          "tokens": 10002,
+          "elapsedNs": 1005575,
+          "peakKiB": 11916,
+          "tokensPerSecond": 9946547,
+          "outputBytes": 50000,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 2644
+        },
+        {
+          "tokens": 10002,
+          "elapsedNs": 935198,
+          "peakKiB": 11868,
+          "tokensPerSecond": 10695061,
+          "outputBytes": 50000,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 2594
+        }
+      ]
+    },
+    {
+      "case": "text",
+      "mode": "stream",
+      "width": 16,
+      "count": 1000000,
+      "median": {
+        "tokens": 1000002,
+        "elapsedNs": 92921401,
+        "peakKiB": 11952,
+        "tokensPerSecond": 10761805,
+        "outputBytes": 5000000,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 4527
+      },
+      "samples": [
+        {
+          "tokens": 1000002,
+          "elapsedNs": 92921401,
+          "peakKiB": 11952,
+          "tokensPerSecond": 10761805,
+          "outputBytes": 5000000,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 4527
+        },
+        {
+          "tokens": 1000002,
+          "elapsedNs": 93300597,
+          "peakKiB": 11924,
+          "tokensPerSecond": 10718066,
+          "outputBytes": 5000000,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 4406
+        },
+        {
+          "tokens": 1000002,
+          "elapsedNs": 92686876,
+          "peakKiB": 11980,
+          "tokensPerSecond": 10789035,
+          "outputBytes": 5000000,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 4978
+        }
+      ]
+    },
+    {
+      "case": "string",
+      "mode": "stream",
+      "width": 16,
+      "count": 10000,
+      "median": {
+        "tokens": 10010,
+        "elapsedNs": 1210165,
+        "peakKiB": 11952,
+        "tokensPerSecond": 8271599,
+        "outputBytes": 50009,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 3315
+      },
+      "samples": [
+        {
+          "tokens": 10010,
+          "elapsedNs": 1243265,
+          "peakKiB": 11788,
+          "tokensPerSecond": 8051380,
+          "outputBytes": 50009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 3816
+        },
+        {
+          "tokens": 10010,
+          "elapsedNs": 1210165,
+          "peakKiB": 11980,
+          "tokensPerSecond": 8271599,
+          "outputBytes": 50009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 3315
+        },
+        {
+          "tokens": 10010,
+          "elapsedNs": 1196965,
+          "peakKiB": 11952,
+          "tokensPerSecond": 8362817,
+          "outputBytes": 50009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 3305
+        }
+      ]
+    },
+    {
+      "case": "string",
+      "mode": "stream",
+      "width": 16,
+      "count": 1000000,
+      "median": {
+        "tokens": 1000010,
+        "elapsedNs": 118724743,
+        "peakKiB": 12000,
+        "tokensPerSecond": 8422928,
+        "outputBytes": 5000009,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 7591
+      },
+      "samples": [
+        {
+          "tokens": 1000010,
+          "elapsedNs": 118724743,
+          "peakKiB": 12072,
+          "tokensPerSecond": 8422928,
+          "outputBytes": 5000009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 7591
+        },
+        {
+          "tokens": 1000010,
+          "elapsedNs": 122614680,
+          "peakKiB": 12000,
+          "tokensPerSecond": 8155711,
+          "outputBytes": 5000009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 6760
+        },
+        {
+          "tokens": 1000010,
+          "elapsedNs": 117391692,
+          "peakKiB": 11800,
+          "tokensPerSecond": 8518575,
+          "outputBytes": 5000009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 7812
+        }
+      ]
+    },
+    {
+      "case": "array",
+      "mode": "stream",
+      "width": 16,
+      "count": 10000,
+      "median": {
+        "tokens": 10014,
+        "elapsedNs": 2109728,
+        "peakKiB": 11948,
+        "tokensPerSecond": 4746583,
+        "outputBytes": 50011,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 4377
+      },
+      "samples": [
+        {
+          "tokens": 10014,
+          "elapsedNs": 2324615,
+          "peakKiB": 11816,
+          "tokensPerSecond": 4307810,
+          "outputBytes": 50011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 4377
+        },
+        {
+          "tokens": 10014,
+          "elapsedNs": 2087705,
+          "peakKiB": 12028,
+          "tokensPerSecond": 4796654,
+          "outputBytes": 50011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 4357
+        },
+        {
+          "tokens": 10014,
+          "elapsedNs": 2109728,
+          "peakKiB": 11948,
+          "tokensPerSecond": 4746583,
+          "outputBytes": 50011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 4557
+        }
+      ]
+    },
+    {
+      "case": "array",
+      "mode": "stream",
+      "width": 16,
+      "count": 1000000,
+      "median": {
+        "tokens": 1000014,
+        "elapsedNs": 205152269,
+        "peakKiB": 11828,
+        "tokensPerSecond": 4874496,
+        "outputBytes": 5000011,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 9795
+      },
+      "samples": [
+        {
+          "tokens": 1000014,
+          "elapsedNs": 209950453,
+          "peakKiB": 12012,
+          "tokensPerSecond": 4763095,
+          "outputBytes": 5000011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 10556
+        },
+        {
+          "tokens": 1000014,
+          "elapsedNs": 202941607,
+          "peakKiB": 11828,
+          "tokensPerSecond": 4927594,
+          "outputBytes": 5000011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 9655
+        },
+        {
+          "tokens": 1000014,
+          "elapsedNs": 205152269,
+          "peakKiB": 11812,
+          "tokensPerSecond": 4874496,
+          "outputBytes": 5000011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 9795
+        }
+      ]
+    },
+    {
+      "case": "nullable",
+      "mode": "stream",
+      "width": 16,
+      "count": 10000,
+      "median": {
+        "tokens": 10014,
+        "elapsedNs": 1237516,
+        "peakKiB": 11816,
+        "tokensPerSecond": 8092016,
+        "outputBytes": 50015,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 4276
+      },
+      "samples": [
+        {
+          "tokens": 10014,
+          "elapsedNs": 1393904,
+          "peakKiB": 11920,
+          "tokensPerSecond": 7184138,
+          "outputBytes": 50015,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 4297
+        },
+        {
+          "tokens": 10014,
+          "elapsedNs": 1205017,
+          "peakKiB": 11808,
+          "tokensPerSecond": 8310256,
+          "outputBytes": 50015,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 4056
+        },
+        {
+          "tokens": 10014,
+          "elapsedNs": 1237516,
+          "peakKiB": 11816,
+          "tokensPerSecond": 8092016,
+          "outputBytes": 50015,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 4276
+        }
+      ]
+    },
+    {
+      "case": "nullable",
+      "mode": "stream",
+      "width": 16,
+      "count": 1000000,
+      "median": {
+        "tokens": 1000014,
+        "elapsedNs": 119162566,
+        "peakKiB": 11964,
+        "tokensPerSecond": 8392014,
+        "outputBytes": 5000015,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 7992
+      },
+      "samples": [
+        {
+          "tokens": 1000014,
+          "elapsedNs": 119162566,
+          "peakKiB": 11964,
+          "tokensPerSecond": 8392014,
+          "outputBytes": 5000015,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 8503
+        },
+        {
+          "tokens": 1000014,
+          "elapsedNs": 118889573,
+          "peakKiB": 11896,
+          "tokensPerSecond": 8411284,
+          "outputBytes": 5000015,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 7141
+        },
+        {
+          "tokens": 1000014,
+          "elapsedNs": 120289665,
+          "peakKiB": 12008,
+          "tokensPerSecond": 8313382,
+          "outputBytes": 5000015,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 7992
+        }
+      ]
+    },
+    {
+      "case": "ambiguous",
+      "mode": "stream",
+      "width": 16,
+      "count": 10000,
+      "median": {
+        "tokens": 10014,
+        "elapsedNs": 2434250,
+        "peakKiB": 13980,
+        "tokensPerSecond": 4113792,
+        "outputBytes": 50011,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 4967
+      },
+      "samples": [
+        {
+          "tokens": 10014,
+          "elapsedNs": 2434250,
+          "peakKiB": 14020,
+          "tokensPerSecond": 4113792,
+          "outputBytes": 50011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 5678
+        },
+        {
+          "tokens": 10014,
+          "elapsedNs": 2514652,
+          "peakKiB": 13976,
+          "tokensPerSecond": 3982260,
+          "outputBytes": 50011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 4927
+        },
+        {
+          "tokens": 10014,
+          "elapsedNs": 2408672,
+          "peakKiB": 13980,
+          "tokensPerSecond": 4157477,
+          "outputBytes": 50011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 4967
+        }
+      ]
+    },
+    {
+      "case": "ambiguous",
+      "mode": "stream",
+      "width": 16,
+      "count": 1000000,
+      "median": {
+        "tokens": 1000014,
+        "elapsedNs": 232725664,
+        "peakKiB": 22244,
+        "tokensPerSecond": 4296964,
+        "outputBytes": 5000011,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 13711
+      },
+      "samples": [
+        {
+          "tokens": 1000014,
+          "elapsedNs": 229952960,
+          "peakKiB": 22088,
+          "tokensPerSecond": 4348776,
+          "outputBytes": 5000011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 13801
+        },
+        {
+          "tokens": 1000014,
+          "elapsedNs": 244823617,
+          "peakKiB": 22264,
+          "tokensPerSecond": 4084630,
+          "outputBytes": 5000011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 13711
+        },
+        {
+          "tokens": 1000014,
+          "elapsedNs": 232725664,
+          "peakKiB": 22244,
+          "tokensPerSecond": 4296964,
+          "outputBytes": 5000011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 12640
+        }
+      ]
+    },
+    {
+      "case": "fallback",
+      "mode": "stream",
+      "width": 16,
+      "count": 10000,
+      "median": {
+        "tokens": 10015,
+        "elapsedNs": 2659573,
+        "peakKiB": 13980,
+        "tokensPerSecond": 3765642,
+        "outputBytes": 50016,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 211260
+      },
+      "samples": [
+        {
+          "tokens": 10015,
+          "elapsedNs": 2652672,
+          "peakKiB": 14136,
+          "tokensPerSecond": 3775438,
+          "outputBytes": 50016,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 211260
+        },
+        {
+          "tokens": 10015,
+          "elapsedNs": 2659573,
+          "peakKiB": 13940,
+          "tokensPerSecond": 3765642,
+          "outputBytes": 50016,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 211661
+        },
+        {
+          "tokens": 10015,
+          "elapsedNs": 2708587,
+          "peakKiB": 13980,
+          "tokensPerSecond": 3697499,
+          "outputBytes": 50016,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 210169
+        }
+      ]
+    },
+    {
+      "case": "fallback",
+      "mode": "stream",
+      "width": 16,
+      "count": 1000000,
+      "median": {
+        "tokens": 1000015,
+        "elapsedNs": 250353600,
+        "peakKiB": 44760,
+        "tokensPerSecond": 3994410,
+        "outputBytes": 5000016,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 20377696
+      },
+      "samples": [
+        {
+          "tokens": 1000015,
+          "elapsedNs": 252804787,
+          "peakKiB": 44760,
+          "tokensPerSecond": 3955680,
+          "outputBytes": 5000016,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 20377696
+        },
+        {
+          "tokens": 1000015,
+          "elapsedNs": 248557587,
+          "peakKiB": 44676,
+          "tokensPerSecond": 4023272,
+          "outputBytes": 5000016,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 19463249
+        },
+        {
+          "tokens": 1000015,
+          "elapsedNs": 250353600,
+          "peakKiB": 44824,
+          "tokensPerSecond": 3994410,
+          "outputBytes": 5000016,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 20391006
+        }
+      ]
+    },
+    {
+      "case": "string",
+      "mode": "collect",
+      "width": 16,
+      "count": 10000,
+      "median": {
+        "tokens": 10010,
+        "elapsedNs": 1514015,
+        "peakKiB": 15924,
+        "tokensPerSecond": 6611559,
+        "outputBytes": 50009,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 4287
+      },
+      "samples": [
+        {
+          "tokens": 10010,
+          "elapsedNs": 1514015,
+          "peakKiB": 15924,
+          "tokensPerSecond": 6611559,
+          "outputBytes": 50009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 4467
+        },
+        {
+          "tokens": 10010,
+          "elapsedNs": 1413883,
+          "peakKiB": 16024,
+          "tokensPerSecond": 7079793,
+          "outputBytes": 50009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 4287
+        },
+        {
+          "tokens": 10010,
+          "elapsedNs": 1545173,
+          "peakKiB": 15896,
+          "tokensPerSecond": 6478239,
+          "outputBytes": 50009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 4047
+        }
+      ]
+    },
+    {
+      "case": "string",
+      "mode": "collect",
+      "width": 16,
+      "count": 1000000,
+      "median": {
+        "tokens": 1000010,
+        "elapsedNs": 126752645,
+        "peakKiB": 32508,
+        "tokensPerSecond": 7889460,
+        "outputBytes": 5000009,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 9034
+      },
+      "samples": [
+        {
+          "tokens": 1000010,
+          "elapsedNs": 126752645,
+          "peakKiB": 32508,
+          "tokensPerSecond": 7889460,
+          "outputBytes": 5000009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 8523
+        },
+        {
+          "tokens": 1000010,
+          "elapsedNs": 125098777,
+          "peakKiB": 32528,
+          "tokensPerSecond": 7993763,
+          "outputBytes": 5000009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 10295
+        },
+        {
+          "tokens": 1000010,
+          "elapsedNs": 132543385,
+          "peakKiB": 32456,
+          "tokensPerSecond": 7544774,
+          "outputBytes": 5000009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 9034
+        }
+      ]
+    },
+    {
+      "case": "string",
+      "mode": "batch",
+      "width": 16,
+      "count": 10000,
+      "median": {
+        "tokens": 10010,
+        "elapsedNs": 1490740,
+        "peakKiB": 18036,
+        "tokensPerSecond": 6714785,
+        "outputBytes": 50009,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 10010,
+          "elapsedNs": 1499113,
+          "peakKiB": 18036,
+          "tokensPerSecond": 6677281,
+          "outputBytes": 50009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 0
+        },
+        {
+          "tokens": 10010,
+          "elapsedNs": 1490740,
+          "peakKiB": 18032,
+          "tokensPerSecond": 6714785,
+          "outputBytes": 50009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 0
+        },
+        {
+          "tokens": 10010,
+          "elapsedNs": 1434314,
+          "peakKiB": 18132,
+          "tokensPerSecond": 6978946,
+          "outputBytes": 50009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "string",
+      "mode": "batch",
+      "width": 16,
+      "count": 1000000,
+      "median": {
+        "tokens": 1000010,
+        "elapsedNs": 133018765,
+        "peakKiB": 61092,
+        "tokensPerSecond": 7517811,
+        "outputBytes": 5000009,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 0
+      },
+      "samples": [
+        {
+          "tokens": 1000010,
+          "elapsedNs": 132924432,
+          "peakKiB": 61076,
+          "tokensPerSecond": 7523146,
+          "outputBytes": 5000009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1000010,
+          "elapsedNs": 135039649,
+          "peakKiB": 61132,
+          "tokensPerSecond": 7405306,
+          "outputBytes": 5000009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 0
+        },
+        {
+          "tokens": 1000010,
+          "elapsedNs": 133018765,
+          "peakKiB": 61092,
+          "tokensPerSecond": 7517811,
+          "outputBytes": 5000009,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 0
+        }
+      ]
+    },
+    {
+      "case": "ambiguous",
+      "mode": "collect",
+      "width": 16,
+      "count": 10000,
+      "median": {
+        "tokens": 10014,
+        "elapsedNs": 2766124,
+        "peakKiB": 16012,
+        "tokensPerSecond": 3620228,
+        "outputBytes": 50011,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 24577
+      },
+      "samples": [
+        {
+          "tokens": 10014,
+          "elapsedNs": 2884403,
+          "peakKiB": 16008,
+          "tokensPerSecond": 3471775,
+          "outputBytes": 50011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 103206
+        },
+        {
+          "tokens": 10014,
+          "elapsedNs": 2647734,
+          "peakKiB": 16012,
+          "tokensPerSecond": 3782101,
+          "outputBytes": 50011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 24157
+        },
+        {
+          "tokens": 10014,
+          "elapsedNs": 2766124,
+          "peakKiB": 16064,
+          "tokensPerSecond": 3620228,
+          "outputBytes": 50011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 24577
+        }
+      ]
+    },
+    {
+      "case": "ambiguous",
+      "mode": "collect",
+      "width": 16,
+      "count": 1000000,
+      "median": {
+        "tokens": 1000014,
+        "elapsedNs": 233467248,
+        "peakKiB": 32460,
+        "tokensPerSecond": 4283316,
+        "outputBytes": 5000011,
+        "timedOperations": 0,
+        "p50ns": 0,
+        "p95ns": 0,
+        "p99ns": 0,
+        "maxNs": 0,
+        "tailNs": 303821
+      },
+      "samples": [
+        {
+          "tokens": 1000014,
+          "elapsedNs": 269471045,
+          "peakKiB": 32524,
+          "tokensPerSecond": 3711025,
+          "outputBytes": 5000011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 303821
+        },
+        {
+          "tokens": 1000014,
+          "elapsedNs": 233467248,
+          "peakKiB": 32396,
+          "tokensPerSecond": 4283316,
+          "outputBytes": 5000011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 440718
+        },
+        {
+          "tokens": 1000014,
+          "elapsedNs": 232157433,
+          "peakKiB": 32460,
+          "tokensPerSecond": 4307482,
+          "outputBytes": 5000011,
+          "timedOperations": 0,
+          "p50ns": 0,
+          "p95ns": 0,
+          "p99ns": 0,
+          "maxNs": 0,
+          "tailNs": 276149
+        }
+      ]
+    }
+  ],
+  "pipe": [
+    {
+      "mode": "batch",
+      "width": 0,
+      "rounds": 50,
+      "samples": [
+        {
+          "tokens": 407300,
+          "elapsedNs": 213962967,
+          "timedOperations": 250,
+          "tokensPerSecond": 1903600,
+          "p50ns": 1082912,
+          "p95ns": 1770845,
+          "p99ns": 1790134,
+          "maxNs": 1884988
+        },
+        {
+          "tokens": 407300,
+          "elapsedNs": 217842520,
+          "timedOperations": 250,
+          "tokensPerSecond": 1869699,
+          "p50ns": 1099357,
+          "p95ns": 1807270,
+          "p99ns": 1839228,
+          "maxNs": 1967492
+        },
+        {
+          "tokens": 407300,
+          "elapsedNs": 215443152,
+          "timedOperations": 250,
+          "tokensPerSecond": 1890521,
+          "p50ns": 1089472,
+          "p95ns": 1791917,
+          "p99ns": 1810134,
+          "maxNs": 1892990
+        }
+      ],
+      "median": {
+        "tokens": 407300,
+        "elapsedNs": 215443152,
+        "timedOperations": 250,
+        "tokensPerSecond": 1890521,
+        "p50ns": 1089472,
+        "p95ns": 1791917,
+        "p99ns": 1810134,
+        "maxNs": 1892990
+      }
+    },
+    {
+      "mode": "stream",
+      "width": 1,
+      "rounds": 5,
+      "samples": [
+        {
+          "tokens": 40730,
+          "elapsedNs": 763583849,
+          "timedOperations": 40730,
+          "tokensPerSecond": 53340,
+          "p50ns": 18358,
+          "p95ns": 19479,
+          "p99ns": 23415,
+          "maxNs": 79811
+        },
+        {
+          "tokens": 40730,
+          "elapsedNs": 774440110,
+          "timedOperations": 40730,
+          "tokensPerSecond": 52592,
+          "p50ns": 18619,
+          "p95ns": 19650,
+          "p99ns": 23565,
+          "maxNs": 115525
+        },
+        {
+          "tokens": 40730,
+          "elapsedNs": 780617606,
+          "timedOperations": 40730,
+          "tokensPerSecond": 52176,
+          "p50ns": 18759,
+          "p95ns": 19840,
+          "p99ns": 23455,
+          "maxNs": 101945
+        }
+      ],
+      "median": {
+        "tokens": 40730,
+        "elapsedNs": 774440110,
+        "timedOperations": 40730,
+        "tokensPerSecond": 52592,
+        "p50ns": 18619,
+        "p95ns": 19650,
+        "p99ns": 23455,
+        "maxNs": 101945
+      }
+    },
+    {
+      "mode": "stream",
+      "width": 16,
+      "rounds": 5,
+      "samples": [
+        {
+          "tokens": 40730,
+          "elapsedNs": 73411703,
+          "timedOperations": 2560,
+          "tokensPerSecond": 554816,
+          "p50ns": 26600,
+          "p95ns": 30677,
+          "p99ns": 38578,
+          "maxNs": 79851
+        },
+        {
+          "tokens": 40730,
+          "elapsedNs": 73733000,
+          "timedOperations": 2560,
+          "tokensPerSecond": 552398,
+          "p50ns": 26671,
+          "p95ns": 30937,
+          "p99ns": 38548,
+          "maxNs": 58669
+        },
+        {
+          "tokens": 40730,
+          "elapsedNs": 74158345,
+          "timedOperations": 2560,
+          "tokensPerSecond": 549230,
+          "p50ns": 26850,
+          "p95ns": 31038,
+          "p99ns": 38558,
+          "maxNs": 59420
+        }
+      ],
+      "median": {
+        "tokens": 40730,
+        "elapsedNs": 73733000,
+        "timedOperations": 2560,
+        "tokensPerSecond": 552398,
+        "p50ns": 26671,
+        "p95ns": 30937,
+        "p99ns": 38558,
+        "maxNs": 59420
+      }
+    },
+    {
+      "mode": "stream",
+      "width": 64,
+      "rounds": 5,
+      "samples": [
+        {
+          "tokens": 40730,
+          "elapsedNs": 36518878,
+          "timedOperations": 650,
+          "tokensPerSecond": 1115313,
+          "p50ns": 49055,
+          "p95ns": 60171,
+          "p99ns": 73331,
+          "maxNs": 84608
+        },
+        {
+          "tokens": 40730,
+          "elapsedNs": 36722036,
+          "timedOperations": 650,
+          "tokensPerSecond": 1109143,
+          "p50ns": 48944,
+          "p95ns": 60061,
+          "p99ns": 76816,
+          "maxNs": 84518
+        },
+        {
+          "tokens": 40730,
+          "elapsedNs": 36737228,
+          "timedOperations": 650,
+          "tokensPerSecond": 1108684,
+          "p50ns": 48995,
+          "p95ns": 60412,
+          "p99ns": 78599,
+          "maxNs": 91118
+        }
+      ],
+      "median": {
+        "tokens": 40730,
+        "elapsedNs": 36722036,
+        "timedOperations": 650,
+        "tokensPerSecond": 1109143,
+        "p50ns": 48995,
+        "p95ns": 60171,
+        "p99ns": 76816,
+        "maxNs": 84608
+      }
+    }
+  ]
+}

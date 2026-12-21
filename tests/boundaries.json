@@ -1,0 +1,219 @@
+{
+  "tools": [
+    {
+      "type": "namespace",
+      "name": "repo",
+      "description": "Repository operations",
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "read",
+            "description": "Use read in the current repository.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "apply",
+            "description": "Use apply in the current repository.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "patch": {
+                  "$ref": "#/$defs/Text"
+                },
+                "dryRun": {
+                  "type": "boolean"
+                },
+                "context": {
+                  "type": "object"
+                },
+                "comment": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "patch"
+              ],
+              "additionalProperties": false,
+              "$defs": {
+                "Text": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "shell",
+        "description": "Use shell in the current repository.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "string"
+            },
+            "timeout": {
+              "type": "integer"
+            },
+            "cwd": {
+              "type": "string"
+            },
+            "env": {
+              "type": "object"
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "command"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "probe",
+        "description": "Use probe in the current repository.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "echo",
+        "description": "Use echo in the current repository.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "a & <\"'>": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "n": {
+              "type": "number"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "cases": [
+    {
+      "turn": 0,
+      "history": 1,
+      "wire": " to=self<|message|>Compare the outputs. Keep this literal to=user<|eom|>",
+      "tokens": [
+        328,
+        19669,
+        200023,
+        33576,
+        290,
+        23816,
+        26,
+        22834,
+        544,
+        42131,
+        328,
+        76976,
+        200007
+      ],
+      "expected": {
+        "reasoning": "Compare the outputs. Keep this literal to=user",
+        "content": "",
+        "calls": []
+      }
+    },
+    {
+      "turn": 1,
+      "history": 3,
+      "wire": " to=commentary<|message|>正在比较两个文件。 to=check<|eom|>",
+      "tokens": [
+        328,
+        41,
+        13929,
+        811,
+        200023,
+        35424,
+        19578,
+        20992,
+        9874,
+        693,
+        328,
+        41,
+        3466,
+        200007
+      ],
+      "expected": {
+        "reasoning": "",
+        "content": "正在比较两个文件。 to=check",
+        "calls": []
+      }
+    },
+    {
+      "turn": 2,
+      "history": 5,
+      "wire": " to=user<|message|><|eot|>",
+      "tokens": [
+        328,
+        76976,
+        200023,
+        200008
+      ],
+      "expected": {
+        "reasoning": "",
+        "content": "",
+        "calls": []
+      }
+    }
+  ]
+}

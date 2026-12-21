@@ -1,0 +1,5 @@
+glimmer.bpe is a transformation of the 200,000 regular entries in
+meta-models/Muse Glimmer 1.5 tokenizer.json. The original ByteLevel
+characters have been mapped back to bytes and indexed by token ID.
+The BPE merge rules and added tokens are not included.
+See LICENSE in this directory (Apache License, Version 2.0).

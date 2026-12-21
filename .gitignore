@@ -1,1 +1,8 @@
-/.lake/
+.lake/
+**/__pycache__/
+.venv/
+dist/
+vllm/
+/runs/
+/data/tiktoken.model
+/tiktoken.model

@@ -1,10 +1,82 @@
 name = "kaze-protocol"
-version = "0.1.0"
-defaultTargets = ["Kaze"]
+version = "1.0.0"
+defaultTargets = ["Kaze", "Glimmer", "glimmer", "Kimi", "kimi", "Glm53", "glm53", "DeepSeek", "deepseek"]
+testDriver = "glimmer_test"
 
 [[lean_lib]]
 name = "Kaze"
 
+[[lean_lib]]
+name = "Glimmer"
+
 [[lean_exe]]
-name = "check"
-root = "Check"
+name = "glimmer"
+root = "Main"
+
+[[lean_exe]]
+name = "glimmer_test"
+root = "Test"
+
+[[lean_exe]]
+name = "glimmer_bench"
+root = "Bench"
+
+[[lean_lib]]
+name = "TestData"
+
+[[lean_lib]]
+name = "Kimi"
+
+[[lean_exe]]
+name = "kimi"
+root = "KimiMain"
+
+[[lean_exe]]
+name = "kimi_test"
+root = "KimiTest"
+
+[[lean_exe]]
+name = "kimi_bench"
+root = "KimiBench"
+
+[[lean_lib]]
+name = "KimiChecks"
+
+[[lean_lib]]
+name = "Glm53"
+
+[[lean_exe]]
+name = "glm53"
+root = "Glm53Main"
+
+[[lean_exe]]
+name = "glm53_test"
+root = "Glm53Test"
+
+[[lean_exe]]
+name = "glm53_bench"
+root = "Glm53Bench"
+
+[[lean_lib]]
+name = "DeepSeek"
+
+[[lean_exe]]
+name = "deepseek"
+root = "DeepSeekMain"
+
+[[lean_exe]]
+name = "deepseek_test"
+root = "DeepSeekTest"
+
+[[lean_exe]]
+name = "deepseek_bench"
+root = "DeepSeekBench"
+
+[[lean_lib]]
+name = "DeepSeekData"
+
+[[lean_lib]]
+name = "DeepSeekChecks"
+
+[[lean_lib]]
+name = "Glm53Checks"

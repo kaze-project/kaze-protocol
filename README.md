@@ -1,52 +1,72 @@
 # Kaze Protocol
 
-A Lean 4 experiment in verifying streaming parsers for model output. The first
-case is a single Glimmer ATEM string parameter. It has no external dependencies.
+[中文使用说明](README.zh-CN.md)
 
-## Run
+Lean 4 streaming parsers for reasoning, visible text and tool calls.
+Each parser has its own protocol specification, proofs and JSON Lines CLI.
+Run `lake build` and `lake test` from the repository root to build and test all four without model weights.
 
-With [Elan](https://github.com/leanprover/elan) on PATH, run the following
-commands from the repository root. Elan selects the pinned Lean toolchain.
+| Model | CLI | Protocol and proofs | Verification |
+|---|---|---|---|
+| [Muse Glimmer 1.5](#muse-glimmer-15) | `glimmer` | [ATEM](docs/VERIFICATION.md) | `scripts/verify.sh` |
+| [Kimi K3.1 Pro](docs/KIMI.md) | `kimi` | [XTML](docs/KIMI_VERIFICATION.md) | `scripts/verify_kimi.sh` |
+| [DeepSeek V4.1 Flash](docs/DEEPSEEK.md) | `deepseek` | [DSML](docs/DEEPSEEK-VERIFICATION.md) | `scripts/verify_deepseek.sh` |
+| [GLM-5.3](docs/GLM53.md) | `glm53` | [GLM](docs/GLM53-VERIFICATION.md) | `scripts/verify_glm53.sh` |
+
+The CLIs are in `.lake/build/bin/`. Kimi uses a synthetic vocabulary in `lake test`.
+For the Kimi CLI and its verification script, set `KIMI_VOCAB` to the official `tiktoken.model` file.
+Run `scripts/package.sh` to package all four CLIs and the source code.
+
+[Kaze.Stream](Kaze/Stream.lean) defines the shared stream operations. [Kaze.Proof.Stream](Kaze/Proof/Stream.lean) proves that pushing outputs directly into a consumer agrees with collecting and folding the output list.
+
+[SGLang tool call checks](tests/sgl/README.md) compare the Python and Rust parsers with the original calls and Lean results across streaming boundaries.
+
+## Muse Glimmer 1.5
+
+A Lean 4 streaming parser for Muse Glimmer 1.5. Feed it the tools available for
+a turn and the assistant's newly generated token IDs. It emits reasoning,
+visible text and incremental tool calls.
+
+[Protocol](docs/PROTOCOL.md) · [Proofs](docs/VERIFICATION.md) · [Benchmarks](docs/PERFORMANCE.md)
+
+### Run
+
+Install [Elan](https://github.com/leanprover/elan) and run from the repository
+root. The pinned toolchain and bundled vocabulary are sufficient for the Lean
+build and tests. No model weights are required.
 
 ```sh
 lake build
-lake exe check
+lake test
+.lake/build/bin/glimmer < examples/stream.jsonl
+.lake/build/bin/glimmer < examples/cutoff.jsonl
 ```
 
-The native check tries every single split of a sample, including inside UTF-8
-characters, then feeds it byte by byte. It also checks a truncated closing tag.
-[Check.lean](Check.lean) prints the axioms used by the four public theorems.
+Use [Glimmer.Parser](Glimmer/Parser.lean) from [Lean](examples/Use.lean) or
+send JSON Lines to the CLI from [another language](examples/consume.py).
+Append argument deltas by call index. A complete call has a closed invocation
+and decodable JSON object. Validate the tool, arguments and permissions before
+execution.
 
-## Policy
+### Verify
 
-Start just after the opening tag. The first literal `</atem:parameter>`
-closes the value. Return all following bytes to the caller. If the stream
-ends early, return the raw value including any partial tag and mark it
-incomplete. Never execute a tool based on a partial value.
+```sh
+uv run scripts/verify.sh
+```
 
-For example, feeding `abc</atem:para` emits `abc`. The suffix could still
-be a closing tag. Feeding `meter>next` closes the value and returns `next`
-to the caller. Feeding `X` instead releases the buffered bytes as data.
+This builds the parser, audits proof dependencies, replays the proofs with
+Lean's kernel checker and runs the examples and protocol tests. To also
+regenerate and compare the vocabulary and template fixtures in memory, point
+`MODEL_DIR` at the original Glimmer tokenizer and chat template directory.
 
-This policy cannot recover the intended text if the model writes a literal
-closing tag inside a value. It deliberately omits recovery for missing tags.
+```sh
+uv run --with-requirements tests/requirements.txt scripts/verify.sh "$MODEL_DIR"
+```
 
-## Proven scope
+The proofs relate the implementation to the [specification](Glimmer/Spec.lean)
+for arbitrary finite input, including chunk invariance and irrevocable output.
+The [round-trip theorem](Glimmer/Proof/Template.lean) has additional assumptions
+about unambiguous template messages. Protocol policy, tokenizer provenance and
+the JSON Lines transport require separate checks.
 
-[Kaze/Glimmer.lean](Kaze/Glimmer.lean) defines batch semantics in `reference`
-and a streaming implementation in `feed` and `finish`. Start with
-`State.pending []`. For all finite lists of byte chunks, including empty chunks:
-
-- `chunk_invariance` proves that chunk boundaries change neither the accumulated
-  output nor the resulting state.
-- `parser_correct` proves agreement with the batch value, completion status
-  and unconsumed suffix after finalization.
-- `prefix_safe` proves that every emitted byte prefix remains valid for
-  every possible continuation.
-- `pending_bound` proves that the undecided buffer between chunks is a proper
-  prefix of the delimiter, at most 16 bytes.
-
-The bound excludes emitted data and the suffix returned after closing.
-The proofs cover Lean definitions over raw bytes. Tokenization, UTF-8 decoding,
-the enclosing tool grammar, SSE serialization and native runtime resource
-limits are outside this first experiment.
+See the vocabulary [notice](data/NOTICE) and [license](data/LICENSE).

@@ -1,0 +1,7 @@
+glm53.bpe is an ID-indexed byte table derived from the 154,820 ordinary
+ByteLevel BPE entries of the supplied zai-org/GLM-5.3 tokenizer.json
+(SHA-256 19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d).
+No weights, model code, merge rules or prompts are included. The original
+model card identifies the license as glm-5.3. Refer to the upstream model
+terms for use and redistribution of this vocabulary. The adjacent LICENSE
+and NOTICE pertain to glimmer.bpe.

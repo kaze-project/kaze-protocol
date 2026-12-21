@@ -1,0 +1,197 @@
+{
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "affinity": [
+    4
+  ],
+  "measurements": [
+    {
+      "mode": "batch",
+      "width": 0,
+      "rounds": 50,
+      "samples": [
+        {
+          "tokens": 534750,
+          "elapsedNs": 437155361,
+          "timedOperations": 200,
+          "tokensPerSecond": 1223249,
+          "p50ns": 1175316,
+          "p95ns": 5003873,
+          "p99ns": 5087460,
+          "maxNs": 5282387
+        },
+        {
+          "tokens": 534750,
+          "elapsedNs": 434450320,
+          "timedOperations": 200,
+          "tokensPerSecond": 1230865,
+          "p50ns": 1186733,
+          "p95ns": 4978956,
+          "p99ns": 5105949,
+          "maxNs": 5325952
+        },
+        {
+          "tokens": 534750,
+          "elapsedNs": 428772533,
+          "timedOperations": 200,
+          "tokensPerSecond": 1247164,
+          "p50ns": 1135957,
+          "p95ns": 4894918,
+          "p99ns": 4993988,
+          "maxNs": 5043904
+        }
+      ],
+      "median": {
+        "tokens": 534750,
+        "elapsedNs": 434450320,
+        "timedOperations": 200,
+        "tokensPerSecond": 1230865,
+        "p50ns": 1175316,
+        "p95ns": 4978956,
+        "p99ns": 5087460,
+        "maxNs": 5282387
+      }
+    },
+    {
+      "mode": "stream",
+      "width": 1,
+      "rounds": 5,
+      "samples": [
+        {
+          "tokens": 53475,
+          "elapsedNs": 1014626716,
+          "timedOperations": 53475,
+          "tokensPerSecond": 52704,
+          "p50ns": 18358,
+          "p95ns": 21423,
+          "p99ns": 24056,
+          "maxNs": 264381
+        },
+        {
+          "tokens": 53475,
+          "elapsedNs": 1001255678,
+          "timedOperations": 53475,
+          "tokensPerSecond": 53407,
+          "p50ns": 18128,
+          "p95ns": 21232,
+          "p99ns": 23386,
+          "maxNs": 238742
+        },
+        {
+          "tokens": 53475,
+          "elapsedNs": 986043704,
+          "timedOperations": 53475,
+          "tokensPerSecond": 54231,
+          "p50ns": 17948,
+          "p95ns": 19380,
+          "p99ns": 23185,
+          "maxNs": 235137
+        }
+      ],
+      "median": {
+        "tokens": 53475,
+        "elapsedNs": 1001255678,
+        "timedOperations": 53475,
+        "tokensPerSecond": 53407,
+        "p50ns": 18128,
+        "p95ns": 21232,
+        "p99ns": 23386,
+        "maxNs": 238742
+      }
+    },
+    {
+      "mode": "stream",
+      "width": 16,
+      "rounds": 5,
+      "samples": [
+        {
+          "tokens": 53475,
+          "elapsedNs": 109681486,
+          "timedOperations": 3350,
+          "tokensPerSecond": 487548,
+          "p50ns": 30997,
+          "p95ns": 37567,
+          "p99ns": 41443,
+          "maxNs": 361549
+        },
+        {
+          "tokens": 53475,
+          "elapsedNs": 110522405,
+          "timedOperations": 3350,
+          "tokensPerSecond": 483838,
+          "p50ns": 31018,
+          "p95ns": 38098,
+          "p99ns": 42484,
+          "maxNs": 348169
+        },
+        {
+          "tokens": 53475,
+          "elapsedNs": 111235308,
+          "timedOperations": 3350,
+          "tokensPerSecond": 480737,
+          "p50ns": 31218,
+          "p95ns": 37978,
+          "p99ns": 42575,
+          "maxNs": 336001
+        }
+      ],
+      "median": {
+        "tokens": 53475,
+        "elapsedNs": 110522405,
+        "timedOperations": 3350,
+        "tokensPerSecond": 483838,
+        "p50ns": 31018,
+        "p95ns": 37978,
+        "p99ns": 42484,
+        "maxNs": 348169
+      }
+    },
+    {
+      "mode": "stream",
+      "width": 64,
+      "rounds": 5,
+      "samples": [
+        {
+          "tokens": 53475,
+          "elapsedNs": 61484984,
+          "timedOperations": 845,
+          "tokensPerSecond": 869724,
+          "p50ns": 67363,
+          "p95ns": 83256,
+          "p99ns": 108975,
+          "maxNs": 381380
+        },
+        {
+          "tokens": 53475,
+          "elapsedNs": 61275525,
+          "timedOperations": 845,
+          "tokensPerSecond": 872697,
+          "p50ns": 67012,
+          "p95ns": 82865,
+          "p99ns": 94544,
+          "maxNs": 383092
+        },
+        {
+          "tokens": 53475,
+          "elapsedNs": 61143415,
+          "timedOperations": 845,
+          "tokensPerSecond": 874583,
+          "p50ns": 66951,
+          "p95ns": 82876,
+          "p99ns": 100973,
+          "maxNs": 397784
+        }
+      ],
+      "median": {
+        "tokens": 53475,
+        "elapsedNs": 61275525,
+        "timedOperations": 845,
+        "tokensPerSecond": 872697,
+        "p50ns": 67012,
+        "p95ns": 82876,
+        "p99ns": 100973,
+        "maxNs": 383092
+      }
+    }
+  ]
+}

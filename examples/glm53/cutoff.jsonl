@@ -1,0 +1,6 @@
+{"op":"start","tools":[{"type":"function","function":{"name":"read","parameters":{"type":"object","properties":{"path":{"type":"string"},"lines":{"type":"array","items":{"type":"integer"}}},"required":["path"],"additionalProperties":false}}}]}
+{"op":"feed","tokens":[98667,118924,100638,1773,154842,123823,99868]}
+{"op":"feed","tokens":[105371,100638,1773,154843,878,154847,2343,154848,154849,3548]}
+{"op":"feed","tokens":[8193,7197,154850,154847,7968,154848,154849,58,16,11]}
+{"op":"feed","tokens":[220,98360,60,154850,154844,154843,878,154847,2343,154848,154849,23774,12691]}
+{"op":"finish","end":"length"}

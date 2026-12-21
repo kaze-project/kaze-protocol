@@ -1,1 +1,2 @@
-import Kaze.Glimmer
+import Kaze.Proof.Stream
+import Kaze.Text
