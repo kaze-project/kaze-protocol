@@ -1,71 +1,101 @@
-# GLM-5.3 延迟、吞吐与内存
+# GLM-5.3 latency, throughput and memory
 
-[使用与协议](GLM53.md) · [证明与测试](GLM53-VERIFICATION.md) · [原始三轮结果](glm53-bench.json) · [Lean 基准](../Glm53Bench.lean)
+[Integration](GLM53.md) · [Proofs](GLM53-VERIFICATION.md) · [Raw results](glm53-bench.json) · [Lean benchmark](../Glm53Bench.lean)
 
-## 复现
+## Reproduce
 
 ```sh
 lake build glm53 glm53_bench
-python3 scripts/bench_glm53.py --json /tmp/glm53-bench.json
+uv run python scripts/bench_glm53.py --json glm53-bench.json
 .lake/build/bin/glm53_bench coding stream 1 142
 .lake/build/bin/glm53_bench string stream 16 1000000
 ```
 
-报告环境为 Linux x86-64、glibc 2.39、AMD Eng Sample 100-000000894-04、Lean 4.37.1 Release、Python 3.12.3。实测命令在 Python 前加了 `taskset -c 7` 将进程固定在同一个逻辑 CPU 上。各项取三个独立进程的逐列中位数，吞吐以每秒输入 token 数计。结果依赖机器、调度、块大小与输入，未计模型推理。
+The recorded runs used AMD x86-64 Linux, glibc 2.39, Lean 4.37.1 Release and Python 3.12.3.
+Prefix the Python command with `taskset -c 7` to reproduce the single-CPU affinity where
+available. Each column reports the median of three independent processes. Throughput
+counts input IDs per second and excludes model inference. Timing depends on host,
+scheduling, workload and chunk width.
 
-`turns` 是基于官方模板渲染的 15 个短回合，共 575 个 ID，重复 2,000 轮。`coding` 包含真实项目源码、文件补丁、命令、数值数组与嵌套对象，5 个回合共 8,146 个 ID，重复 142 轮。语料是构造并保存的可复现工作负载。生成脚本和原始输入在 [tests/glm53](../tests/glm53/)。
+The [saved fixtures](../tests/glm53/) use the checkpoint template. `turns` repeats
+15 short turns with 575 IDs 2,000 times. `coding` repeats five turns with 8,146 IDs
+142 times, using source code, patches, commands, numeric arrays and nested objects.
 
-## 原生 Lean
+## Native Lean
 
-词表、工具和输入数组在计时前准备。吞吐包含每轮新建解析器和结束，流式消费时计算文本与参数 JSON 字节数，并和批量结果核对。延迟用另一轮逐次计时，单位微秒。流式测一次非空 `feed`，批量测整个回合。每个回合最后一块可以比设定宽度短。
+Load vocabulary, tools and input arrays before timing. Throughput includes parser
+initialization and finishing. Compare text and JSON byte counts to the batch result.
+A separate pass times one nonempty feed or an entire batch turn. Final chunks can be shorter.
 
-| 负载 | 路径 | 每块 ID | token/s | p50 µs | p95 µs | p99 µs |
+| Corpus | Mode | IDs/chunk | Tokens/s | p50 µs | p95 µs | p99 µs |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 短回合 | 事件 | 1 | 3,889,934 | 0.220 | 0.661 | 1.212 |
-| 短回合 | 事件 | 16 | 5,051,610 | 2.544 | 4.857 | 8.142 |
-| 短回合 | 批量 | 整轮 | 5,164,205 | 1.963 | 38.419 | 39.129 |
-| 编程 | 事件 | 1 | 4,567,962 | 0.220 | 0.330 | 0.400 |
-| 编程 | 事件 | 8 | 6,245,575 | 1.132 | 1.883 | 2.134 |
-| 编程 | 事件 | 16 | 6,592,231 | 2.113 | 3.555 | 3.936 |
-| 编程 | 事件 | 64 | 7,008,411 | 7.642 | 13.360 | 14.432 |
-| 编程 | 事件并收集 | 1 | 4,105,658 | 0.251 | 0.371 | 0.450 |
-| 编程 | 直接折叠 | 16 | 8,281,061 | 1.783 | 2.974 | 3.275 |
-| 编程 | 批量 | 整轮 | 7,034,550 | 205.282 | 636.235 | 648.814 |
+| Short | stream | 1 | 3,889,934 | 0.220 | 0.661 | 1.212 |
+| Short | stream | 16 | 5,051,610 | 2.544 | 4.857 | 8.142 |
+| Short | batch | turn | 5,164,205 | 1.963 | 38.419 | 39.129 |
+| Coding | stream | 1 | 4,567,962 | 0.220 | 0.330 | 0.400 |
+| Coding | stream | 8 | 6,245,575 | 1.132 | 1.883 | 2.134 |
+| Coding | stream | 16 | 6,592,231 | 2.113 | 3.555 | 3.936 |
+| Coding | stream | 64 | 7,008,411 | 7.642 | 13.360 | 14.432 |
+| Coding | collect | 1 | 4,105,658 | 0.251 | 0.371 | 0.450 |
+| Coding | sink | 16 | 8,281,061 | 1.783 | 2.974 | 3.275 |
+| Coding | batch | turn | 7,034,550 | 205.282 | 636.235 | 648.814 |
 
-`stream` 逐块生成事件，折叠后丢弃。`collect` 另行累积 `Output`。`sink` 直接使用 `feedWith`。`batch` 调用 `parse`。事件输出和已收集结果是不同的存储成本。延迟取样包含每次计时的开销，峰值进程 RSS 还包括驱动、词表、样例、分块和分位数样本数组。单独的流式内存测试见下文。
+`stream` folds and discards events. `collect` maintains `Output` too. `sink` calls
+`feedWith` directly. `batch` calls `parse`. Latencies include timer overhead.
+The process RSS for these workloads includes the driver, vocabulary, examples, chunks
+and percentile arrays. The long-input probe below isolates streaming memory.
 
-## 用户看到结果的时间
+## Time to first usable output
 
-在固定样例的逐 ID 测试中，用独立的增量 UTF-8 解码器逐步计算每个 token 可交付的字符。2,703 个文本区 token 和 5,712 个值区 token 的输出均与当步可用原文一致。没有等到下一次 `feed` 再发。UTF-8 字符跨词片时只等余下的字节。名字在首个明确分隔点发布，参数名在值开始时发布，调用在自己的结束 ID 处关闭。
+An independent incremental UTF-8 decoder derived the newly available text after each ID.
+For 2,703 text tokens and 5,712 value tokens in the fixtures, raw delivery matched that
+step exactly. Split scalars wait only for their remaining bytes. The name arrives at the
+first definite separator, the key at value start and the close at the invocation's own end ID.
 
-原文延迟与 JSON 提交延迟不同。已知字符串及严格 JSON 的有效字符直接产生 JSON 增量。未定类型的值可先显示 `data.raw`，直至能判为字符串或字段结束时才有全部 JSON。若调用方自行积攒 64 个 token 再送来，解析器也只能在收到这一块后交付。
+Known strings and valid strict JSON emit argument fragments immediately. An ambiguous
+value exposes `data.raw` first and can delay JSON until string commitment or field end.
+If a client accumulates 64 IDs before calling `feed`, the parser has to wait for that chunk.
 
-### Python 与 JSON Lines
+### Synchronous JSON Lines
 
-下表在同一编程语料上使用 Python 标准库、两个进程和同步管道。计入请求编码、写入、刷新、Lean 读取和解析、响应编码以及客户端读回解码。词表预热在计时前。流式用 `collect=false`，吞吐计入 `start` 与 `finish`，单次往返分位数只统计 `feed`。批量每次传工具和完整 ID 序列并读取完整结果。
+The same coding corpus ran through a standard-library Python client and a warm Lean
+child process. Timing includes encoding, writes, flushes, parsing, serialization and reads.
+Streaming uses `collect=false`. Throughput includes `start` and `finish`. Percentiles time
+only `feed` round trips. Each batch request carries the full tool list and IDs and returns
+the complete result.
 
-| 每块 ID | token/s | p50 µs | p95 µs | p99 µs |
+| IDs/chunk | Tokens/s | p50 µs | p95 µs | p99 µs |
 | ---: | ---: | ---: | ---: | ---: |
 | 1 | 52,592 | 18.62 | 19.65 | 23.45 |
 | 16 | 552,398 | 26.67 | 30.94 | 38.56 |
 | 64 | 1,109,143 | 48.99 | 60.17 | 76.82 |
-| 整轮 | 1,890,521 | 1,089.47 | 1,791.92 | 1,810.13 |
+| turn | 1,890,521 | 1,089.47 | 1,791.92 | 1,810.13 |
 
-## 长输入与峰值内存
+## Long inputs and peak memory
 
-Linux `/proc/self/status` 的 `VmHWM`，单位 MiB，包含运行时与约 1.42 MiB 的词表。合成输入将 `hello` 这个 5 字节词片重复 1 万或 100 万次。流式每次重用同一个 16 ID 数组，无输入历史和计时样本数组。大例的正文或内层字符串为 5,000,000 字节。尾部时间是提交结束片段及 `finish` 的合计。
+Linux `VmHWM` includes the runtime and roughly 1.42 MiB vocabulary. Repeat the five-byte
+`hello` piece 10,000 or 1,000,000 times. Streams reuse one 16-ID array without input
+history or latency arrays. The larger body or nested string is 5,000,000 bytes.
+Tail time covers the last structure and `finish`.
 
-| 场景 | 1 万 ID 峰值 | 100 万 ID 峰值 | 100 万 ID 时 token/s | 大例尾部 µs |
+| Workload | 10K peak MiB | 1M peak MiB | 1M tokens/s | 1M tail µs |
 | --- | ---: | ---: | ---: | ---: |
-| 正文，仅事件 | 11.62 | 11.67 | 10,761,805 | 4.53 |
-| 已知字符串，仅事件 | 11.67 | 11.72 | 8,422,928 | 7.59 |
-| 已知数组，仅事件 | 11.67 | 11.55 | 4,874,496 | 9.80 |
-| 字符串或 null，首字符排除 null | 11.54 | 11.68 | 8,392,014 | 7.99 |
-| 未知类型，结尾确定为数组 | 13.65 | 21.72 | 4,296,964 | 13.71 |
-| 未知类型，末尾追加 x 才确定为字符串 | 13.65 | 43.71 | 3,994,410 | 20,377.70 |
-| 已知字符串，收集结果 | 15.55 | 31.75 | 7,889,460 | 9.03 |
-| 已知字符串，整轮批量 | 17.61 | 59.66 | 7,517,811 | — |
+| Text, events only | 11.62 | 11.67 | 10,761,805 | 4.53 |
+| Known string, events only | 11.67 | 11.72 | 8,422,928 | 7.59 |
+| Known array, events only | 11.67 | 11.55 | 4,874,496 | 9.80 |
+| String/null, first character excludes null | 11.54 | 11.68 | 8,392,014 | 7.99 |
+| Unknown, resolved to array at end | 13.65 | 21.72 | 4,296,964 | 13.71 |
+| Unknown, final x forces string | 13.65 | 43.71 | 3,994,410 | 20,377.70 |
+| Known string, collect | 15.55 | 31.75 | 7,889,460 | 9.03 |
+| Known string, batch | 17.61 | 59.66 | 7,517,811 | — |
 
-生产解析器不保留历史文本或已关闭调用。普通字节和已知值流式处理，内存另含当前块、至多 3 个待解码字节、当前名字或键、本调用的去重键集合及 JSON 嵌套栈。遇到类型歧义可能保留**整个尚未判定的值**，末尾才需字符串转义时会集中产生与字段长度成正比的复制和交付成本。已知大文本字段应声明 `type: "string"`，已知数组字段应声明 `type: "array"`。长值展示优先订阅原文事件。
+The parser can discard delivered text and closed calls. State includes the current chunk,
+up to three pending UTF-8 bytes, the current name or key, a per-call key set and JSON stack.
+It may retain **the entire undecided value**. Forcing a string on the last character can
+require escaping and copying the whole prefix. Declare known large fields explicitly
+as `"type":"string"` or `"type":"array"` and subscribe to raw events for previews.
 
-批量路径还持有输入数组和输出。`collect` 需要保存完整结果以及当前字段原文。每次查询或传输整个累积结果也有相应开销。每个新调用按名称查工具表，每个成员解析该字段的类型提示并检查键集合，每次关闭检查必填字段。总体成本还取决于工具表、模式大小及嵌套深度。Lean 的有限列表规范和证明用的全日志客户端仅用于验证，不适合服务热路径。
+Batch retains input and output. Collection stores the complete result and current raw
+field. Repeatedly transmitting full snapshots adds copying. Costs depend on registry size,
+per-member schema lookup, deduplication, required-key checks at close and JSON depth.
+The list specification and full event histories are intended for verification.

@@ -12,7 +12,7 @@ tests/sgl/run.sh "$SGLANG" "$SGLANG_PYTHON" "$GLIMMER" "$KIMI" "$GLM" "$DEEPSEEK
 
 | Input | Tested revision | Required files |
 |---|---|---|
-| SGLang | `0d0a62bfc62c204a5c79a17b943e3526b98c6905` | Source checkout and Python dependencies including `sgl-deepseek-recipe==0.2.3` |
+| SGLang | [`sgl-project/sglang@0d0a62bfc`](https://github.com/sgl-project/sglang/commit/0d0a62bfc62c204a5c79a17b943e3526b98c6905) | Source checkout and Python dependencies including `sgl-deepseek-recipe==0.2.3` |
 | Muse Glimmer 1.5 | `meta-models/Muse-Glimmer-1.5-30B-NVFP4` | tokenizer.json and chat_template.jinja |
 | Kimi K3.1 Pro | `moonshotai/Kimi-K3.1-Pro@c51ef07` | tiktoken.model, tokenizer configuration, tokenization_kimi.py and encoding_k3.py |
 | GLM-5.3 | `zai-org/GLM-5.3@ba32f8c` | tokenizer.json and chat_template.jinja |

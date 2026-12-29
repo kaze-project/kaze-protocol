@@ -10,10 +10,16 @@ src="kaze-protocol-lean"
 native="kaze-protocol-$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m)"
 lake build
 mkdir -p "$build/$src"
-tar --exclude='tests/vllm' --exclude='differential.py' --exclude='tests/generated.py' --exclude='__pycache__' --exclude='*.pyc' -cf "$build/files.tar" \
-    .gitignore lean-toolchain lakefile.toml lake-manifest.json \
-    *.lean README.md README.zh-CN.md Kaze Glimmer Kimi KimiChecks Glm53 DeepSeek \
+set -- .gitignore lean-toolchain lakefile.toml lake-manifest.json \
+    *.lean README.md Kaze Glimmer Kimi KimiChecks Glm53 DeepSeek \
     data/*.bpe data/LICENSE data/*NOTICE docs examples scripts tests
+if [ -e .git ]; then
+    # Local drafts and experiment outputs can share directories with public examples.
+    git ls-files -z -- "$@" > "$build/tracked"
+    set -- --no-recursion --null -T "$build/tracked"
+fi
+tar --exclude='tests/vllm' --exclude='differential.py' --exclude='tests/generated.py' \
+    --exclude='__pycache__' --exclude='*.pyc' -cf "$build/files.tar" "$@"
 tar -xf "$build/files.tar" -C "$build/$src"
 pack_archive() {
     tar --sort=name --owner=0 --group=0 --numeric-owner --mtime='@0' \

@@ -1,86 +1,121 @@
-# DeepSeek V4.1 Flash 的增量延迟、吞吐和内存
+# DeepSeek V4.1 Flash latency, throughput and memory
 
-[使用说明](DEEPSEEK.md) · [证明范围](DEEPSEEK-VERIFICATION.md) · [每次测量的原始 JSON](deepseek-bench.json)
+[Integration](DEEPSEEK.md) · [Proof scope](DEEPSEEK-VERIFICATION.md) · [Raw measurements](deepseek-bench.json)
 
-以下结果来自本项目附带的模板续写和压力输入。实际生成服务还会受到模型调度、并发、硬件、传输和分块方式的影响。这些数字只计解析或指定的进程间调用。
+These figures measure parsing or the specified interprocess call on saved continuations
+and stress inputs. Generation scheduling, concurrency, hardware, transport and chunking
+also affect serving latency.
 
-## 何时可以展示
+## Delivery delay
 
-[逐 token 测试](../tests/deepseek/latency.py) 从独立的期望消息和模板文本算出每个 Unicode 标量、每个标签的最后一个字节在哪个 ID 到齐，再与实际增量出现的 ID 比较。参数同时检查原文和对 JSON 的增量贡献。表中分子为在最后一个字节到齐的同一次 `feed` 就发布的数量，分母为总量。
+The [single-token test](../tests/deepseek/latency.py) computes when each scalar or tag
+receives its final byte from independent messages and template text. It compares that
+position to the actual event ID for both raw and JSON fragments. Counts show immediate
+deliveries divided by total observations.
 
-| 事件或标量 | 多轮短样本 | coding 样本 | 两组中最多多等几个 token |
+| Event or scalar | Short | Coding | Max extra IDs |
 | --- | ---: | ---: | ---: |
-| 推理 | 232 / 232 | 481 / 481 | 0 |
-| 正文 | 186 / 194 | 4,502 / 4,651 | 1 |
-| 调用名 | 20 / 20 | 5 / 5 | 0 |
-| 参数名和标志 | 46 / 46 | 18 / 18 | 0 |
-| 字符串值 | 558 / 558 | 14,820 / 14,826 | 1 |
-| JSON 值 | 234 / 234 | 12,116 / 12,125 | 1 |
-| 参数结束 | 46 / 46 | 18 / 18 | 0 |
-| 调用闭合 | 20 / 20 | 5 / 5 | 0 |
-| 外层块闭合 | 10 / 10 | 3 / 3 | 0 |
+| Reasoning | 232 / 232 | 481 / 481 | 0 |
+| Content | 186 / 194 | 4,502 / 4,651 | 1 |
+| Call name | 20 / 20 | 5 / 5 | 0 |
+| Key and flag | 46 / 46 | 18 / 18 | 0 |
+| String value | 558 / 558 | 14,820 / 14,826 | 1 |
+| JSON value | 234 / 234 | 12,116 / 12,125 | 1 |
+| Field end | 46 / 46 | 18 / 18 | 0 |
+| Call close | 20 / 20 | 5 / 5 | 0 |
+| Block close | 10 / 10 | 3 / 3 | 0 |
 
-长样本共有 26,951 个参数标量，26,936 个在当前 ID 发布，比例为 **99.94%**。延迟通常来自换行或 `<` 可能成为结构的开头。表中的最大值只描述样本。任意输入的 [形式化结论](../DeepSeek/Proof/Latency.lean) 是实时正文和预览中恰好剩下最长的候选分隔符后缀。按协议原子计，正文最多 10 个，参数值最多 13 个，另可有 3 个未完的 UTF-8 字节。一个专用 DSML ID 计一个原子。遇到标签时必须等到标签被识别，缺少类型标志时可能要等字段结束才能决定 JSON 编码。
+On coding turns, 26,936 of 26,951 argument scalars arrived immediately (**99.94%**).
+A newline or `<` can start a delimiter. The measured maxima apply to these fixtures.
+The [latency proof](../DeepSeek/Proof/Latency.lean) characterizes exactly the longest
+candidate suffix withheld from live text and previews. Bounds are ten atoms in content,
+13 in a value and three additional unfinished UTF-8 bytes. A dedicated DSML ID counts
+as one atom. Incomplete tags require more input. A missing type flag may delay JSON
+commitment until field close.
 
-## 原生 Lean
+## Native Lean
 
-固定在 Linux x86-64 的 CPU 16 上，Lean 4.37.1 Release，`LEAN_NUM_THREADS=1`。每个配置在 3 个新进程中分别运行，各列取中位数。每次进程先加载词表、工具表、样本和分块，检查输出字节数。吞吐计时包含新建解析器、实际消费和结束，不含装载、分块和序列化。延迟另开一轮计时，包含读时钟开销。流式分位数按一次 `feed`，批处理按完整一轮。每个样本的 token 数已含结束 ID。
+The measurements used Linux x86-64, logical CPU 16, Lean 4.37.1 Release and
+`LEAN_NUM_THREADS=1`. Columns report medians over three independent processes.
+Each process loads the vocabulary, tools, fixtures and chunks and checks output byte counts.
+Throughput includes parser creation, consumption and ending. Loading, chunking and
+serialization are excluded. A separate latency pass times each `feed` or batch turn
+including clock overhead. ID counts include end tokens.
 
-* [短样本](../tests/deepseek/turns.json) 含 16 段续写、1,529 个 ID、20 次调用。分别使用 thinking 和 chat 模式。每进程跑 1,000 遍。
-* [coding 样本](../tests/deepseek/coding.json) 含 4 段续写、11,115 个 ID、5 次调用，包含补丁、代码、嵌套 JSON 和多语言回复。每进程跑 142 遍。样本来自本项目构造的多轮工作负载，经官方模板和 tokenizer 渲染，不需要运行模型。
+- [Short](../tests/deepseek/turns.json) has 16 turns, 1,529 IDs and 20 calls in
+  thinking and chat modes. Each process runs 1,000 passes.
+- [Coding](../tests/deepseek/coding.json) has four turns, 11,115 IDs and five calls
+  with patches, code, nested JSON and multilingual text. Each process runs 142 passes.
+  Both sets use constructed conversations rendered by the checkpoint template and tokenizer.
 
-| 样本 | API | 每块 ID | token/s | p50 µs | p95 µs | p99 µs |
+| Corpus | API | IDs/chunk | Tokens/s | p50 µs | p95 µs | p99 µs |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 短 | `feed` | 1 | 3,075,165 | 0.250 | 1.262 | 1.593 |
-| 短 | `feed` | 16 | 3,570,231 | 4.066 | 5.808 | 6.440 |
-| 短 | `parse` | 整轮 | 3,846,703 | 23.325 | 69.455 | 72.460 |
-| coding | `feed` | 1 | 3,296,981 | 0.281 | 0.481 | 0.781 |
-| coding | `feed` | 8 | 4,901,004 | 1.563 | 2.494 | 4.166 |
-| coding | `feed` | 16 | 5,122,954 | 3.065 | 4.517 | 6.530 |
-| coding | `feed` | 64 | 5,453,713 | 11.418 | 16.605 | 21.062 |
-| coding | `feed` + `Output.consume` | 16 | 4,951,369 | 3.195 | 4.817 | 6.870 |
-| coding | `feedWith` | 16 | 3,348,168 | 4.787 | 7.151 | 8.293 |
-| coding | `parse` | 整轮 | 4,873,160 | 200.123 | 1,402.767 | 1,457.460 |
+| Short | `feed` | 1 | 3,075,165 | 0.250 | 1.262 | 1.593 |
+| Short | `feed` | 16 | 3,570,231 | 4.066 | 5.808 | 6.440 |
+| Short | `parse` | turn | 3,846,703 | 23.325 | 69.455 | 72.460 |
+| Coding | `feed` | 1 | 3,296,981 | 0.281 | 0.481 | 0.781 |
+| Coding | `feed` | 8 | 4,901,004 | 1.563 | 2.494 | 4.166 |
+| Coding | `feed` | 16 | 5,122,954 | 3.065 | 4.517 | 6.530 |
+| Coding | `feed` | 64 | 5,453,713 | 11.418 | 16.605 | 21.062 |
+| Coding | `feed` + `Output.consume` | 16 | 4,951,369 | 3.195 | 4.817 | 6.870 |
+| Coding | `feedWith` | 16 | 3,348,168 | 4.787 | 7.151 | 8.293 |
+| Coding | `parse` | turn | 4,873,160 | 200.123 | 1,402.767 | 1,457.460 |
 
-`feed` 计入生成事件数组和遍历每个事件的有效字节数，包括按需转义的 `arguments`。`feedWith` 按细粒度增量调用自定义函数，适合有特殊消费需求的场合。`feed` 和 `parse` 还对完整、无需识别分隔符的普通 UTF-8 片段进行合并。相关优化均有 [等价证明](../DeepSeek/Proof/Runs.lean)。
+`feed` includes creating the event array and counting each payload, including on-demand
+escaping in `arguments`. `feedWith` invokes a custom function for fine-grained events.
+`feed` and `parse` can combine ordinary UTF-8 runs that require no delimiter matching.
+See the [equivalence proof](../DeepSeek/Proof/Runs.lean).
 
-## 同步 JSON Lines
+## Synchronous JSON Lines
 
-对同一组 coding 数据，由 Python 3.12.3 客户端逐块写入请求，等待响应并解码。流式使用 `collect=false`。吞吐包含每轮传递工具、启动会话和结束会话，分位数计时一次 feed 或一次完整 parse。进程和词表预热在计时之外。两端与原生测试一样使用同一 CPU 亲和性。
+A Python 3.12.3 client sends each coding chunk and waits for the decoded response.
+Streams use `collect=false`. Throughput includes tool transfer, session creation and
+finishing. Percentiles measure one feed or one full parse. Both processes use the same
+CPU affinity as the native benchmark. Timing excludes startup and vocabulary loading.
 
-| 每块 ID | token/s | p50 µs | p95 µs | p99 µs |
+| IDs/chunk | Tokens/s | p50 µs | p95 µs | p99 µs |
 | ---: | ---: | ---: | ---: | ---: |
 | 1 | 51,651 | 18.97 | 20.04 | 24.15 |
 | 16 | 538,932 | 27.79 | 34.04 | 40.30 |
 | 64 | 1,051,662 | 54.28 | 72.11 | 88.43 |
-| 整轮 | 1,788,664 | 845.24 | 3,384.11 | 3,417.24 |
+| turn | 1,788,664 | 845.24 | 3,384.11 | 3,417.24 |
 
-生成速度较低或需要最低展示等待时间时，收到新 ID 就可以调用。若引擎本身批量返回多个 ID，直接传入整块即可。
+For earliest display feed each available ID immediately. If the engine already returns
+a batch, forward the whole batch.
 
-## 长输入和内存
+## Long inputs and memory
 
-[原生驱动](../DeepSeekBench.lean) 重复 `Hello` 或 `你好` 的实际 ID，在正文、显式字符串和显式 JSON 数组中的长字符串三类位置测试。流式按 16 个 ID 一块反复使用同一个数组，不预分配整段输入。除正文外还会解析调用头、参数、所有闭合标签和 EOS。表中为 Linux `/proc/self/status` 的进程峰值驻留内存 `VmHWM`，包括 Lean 运行时、词表、驱动和分配器。计时分位数的样本数组会额外占内存，因此这里使用单独的压力进程。
+The [native driver](../DeepSeekBench.lean) repeats ID 19923 or 30594 in text, explicit
+strings or long strings in explicit JSON arrays. Streaming reuses one 16-ID array and
+also parses headers, fields, closing tags and EOS where applicable. Linux `VmHWM`
+includes the runtime, vocabulary, driver and allocator. Dedicated stress processes
+avoid storing the arrays used for latency percentiles.
 
-| 位置和消费方式 | 1 万个值 ID 的峰值 MiB | 100 万个值 ID 的峰值 MiB | 百万规模 token/s |
+| Workload | 10K peak MiB | 1M peak MiB | 1M tokens/s |
 | --- | ---: | ---: | ---: |
-| 英文正文，转发增量 | 11.95 | 11.96 | 9,215,087 |
-| 中文正文，转发增量 | 11.86 | 11.82 | 6,858,923 |
-| 字符串参数，转发增量 | 11.98 | 11.95 | 6,220,118 |
-| JSON 参数，转发增量 | 11.95 | 11.95 | 4,344,191 |
-| 字符串参数，保留汇总 | 15.78 | 31.93 | 5,896,431 |
-| 字符串参数，整轮批处理 | 15.96 | 57.85 | 5,649,266 |
+| English content, deltas | 11.95 | 11.96 | 9,215,087 |
+| Chinese content, deltas | 11.86 | 11.82 | 6,858,923 |
+| String field, deltas | 11.98 | 11.95 | 6,220,118 |
+| JSON field, deltas | 11.95 | 11.95 | 4,344,191 |
+| String field, collect | 15.78 | 31.93 | 5,896,431 |
+| String field, batch | 15.96 | 57.85 | 5,649,266 |
 
-对于固定结构深度、字段数和标签长度的规范输出，转发增量无需存储全部值。解析器仍保留当前标签、当前调用中不同的键、JSON 嵌套栈、词表和工具表。单个超长未闭合标签、极深嵌套、海量不同字段、缺少 `string` 且必须推断的整个字段、单个巨大输入块都可能使内存增长。保留汇总还会保存正文、调用参数和当前预览。JSON Lines 客户端与服务之间的一整行也需要内存。
+For canonical inputs at fixed depth, key count and tag length, a delta consumer can
+release delivered values. The parser retains the active tag, distinct keys, JSON stack,
+vocabulary and registry. A long unfinished header, deep nesting, many keys, an entire
+field awaiting type inference or a large chunk can increase memory. Collection also
+keeps text, arguments and the active preview. JSON Lines requires space for a complete line.
 
-## 复现
+## Reproduce
 
 ```sh
 lake build deepseek deepseek_bench
-python3 tests/deepseek/latency.py
-LEAN_NUM_THREADS=1 taskset -c 16 python3 scripts/bench_deepseek.py --json /tmp/deepseek-bench.json
+uv run python tests/deepseek/latency.py
+LEAN_NUM_THREADS=1 taskset -c 16 uv run python scripts/bench_deepseek.py --json deepseek-bench.json
 ```
 
-在没有 `taskset` 或没有 CPU 16 的机器上，可取消该前缀或改用允许的 CPU。脚本只依赖 Python 标准库，`--pipe-rounds 0` 跳过客户端测试。单独测一项可使用以下命令。
+Adjust or remove `taskset -c 16` for your machine. The driver uses the standard library.
+Pass `--pipe-rounds 0` to skip client tests. For individual scenarios, run
 
 ```sh
 .lake/build/bin/deepseek_bench coding stream 1 142

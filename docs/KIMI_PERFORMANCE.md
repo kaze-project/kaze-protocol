@@ -1,72 +1,96 @@
-# Kimi K3.1 Pro 的交付延迟、吞吐和内存
+# Kimi K3.1 Pro latency, throughput and memory
 
-在本机编码样本上，给定正确的起始通道，逐 token 输入时，**所有可见字符、参数字符和调用边界都在能判定的当步交付**。Lean 进程内 `feed` 连同增量消费的单 token p99 为 **0.390 µs**，吞吐中位数为 **466 万 token/s**。常驻 JSON Lines 服务经 Python 同步往返的单 token p99 为 **24.477 µs**。这些数值不含模型推理或网络排队时间。
+With a known starting channel, every visible scalar, argument character and call boundary
+in the coding fixtures arrived as soon as it was decidable. Single-token `feed` plus
+consumption reached **4.66 million tokens/s** with **0.390 µs p99**. Synchronous Python
+round trips to a warm CLI took **24.477 µs p99**. These exclude inference and network queues.
 
-## 复现
+## Reproduce
+
+Set `MODEL_DIR` to the directory containing the official vocabulary.
 
 ```sh
-export KIMI_VOCAB=/models/target/tiktoken.model
+export KIMI_VOCAB="$MODEL_DIR/tiktoken.model"
 lake build kimi kimi_bench
-python3 tests/kimi/latency.py
-taskset -c 4 python3 scripts/bench_kimi.py --repeats 5 --json /tmp/kimi-bench.json
+uv run python tests/kimi/latency.py
+taskset -c 4 uv run python scripts/bench_kimi.py --repeats 5 --json kimi-bench.json
 ```
 
-[原始记录](kimi-bench.json) 包含 36 组场景各 5 次独立进程测量和逐列中位数。运行环境为 x86-64 Linux、AMD Eng Sample 100-000000894-04、Lean 4.37.1 Release、Python 3.12.3。脚本和子进程绑在同一逻辑 CPU 上。在没有 `taskset` 的系统上，可以省去 `taskset -c 4`。结果受机器、调度及输入形态影响。
+[Raw measurements](kimi-bench.json) give five independent processes per scenario,
+36 scenarios and medians by column. The host used AMD x86-64 Linux, Lean 4.37.1 Release
+and Python 3.12.3. The script and children shared a logical CPU. Adjust or omit `taskset`
+for your machine. Timing depends on hardware, scheduling and workload.
 
-[短会话](../tests/kimi/turns.json) 有 10 轮、900 个新增 token、8 次调用，覆盖并行与重复调用、特殊字符和数值拼写。[编码会话](../tests/kimi/coding.json) 有 4 轮、11,711 个 token、5 次调用，含实际 Lean 源文件、长补丁、嵌套 JSON、工具结果和中文回复。对话为人工构造，新增 ID 取自本地官方模板和分词器。没有用模型权重采样。
+[Short conversations](../tests/kimi/turns.json) include 10 turns, 900 IDs and eight calls
+with parallel and repeated tools, special characters and number spellings.
+[Coding conversations](../tests/kimi/coding.json) include four turns, 11,711 IDs and five
+calls with Lean files, patches, nested JSON, tool results and multilingual replies.
+The local template and tokenizer rendered constructed conversations without model weights.
 
-## 交付要等多少个模型 token
+## Delay in generated tokens
 
-[latency.py](../tests/kimi/latency.py) 根据预期消息、普通 BPE 字节和结构 ID 重建时间表。一个字符的起点取包含它最后一个 UTF-8 字节的 token。标签的起点取末尾 SEP。程序每步核对整包事件，包括键、引号、转义、逗号、右花括号、索引、当前槽位和闭合数。两组样本逐项相等，最大额外等待均为 0 个 token。
+[latency.py](../tests/kimi/latency.py) reconstructs delivery times from expected messages,
+BPE bytes and controls. Each scalar starts at its last UTF-8 byte, each tag at SEP.
+Checks include keys, quotes, escapes, commas, braces, indices, slots and closure counts.
+Both corpora matched with zero extra tokens.
 
-| 项目 | 短会话 | 编码会话 |
+| Observation | Short | Coding |
 | --- | ---: | ---: |
-| 私有推理标量 | 86 | 2,391 |
-| 可见回复标量 | 157 | 5,225 |
-| 调用头 / 调用闭合 | 8 / 8 | 5 / 5 |
-| 参数头 / 参数闭合 | 24 / 24 | 8 / 8 |
-| 字符串值原文标量 | 78 | 18,235 |
-| 其他类型值原文标量 | 171 | 10,272 |
-| `data.arguments` 中的标量（含转义） | 273 | 29,233 |
-| 工具区块闭合 | 5 | 3 |
+| Reasoning scalars | 86 | 2,391 |
+| Response scalars | 157 | 5,225 |
+| Call headers / closes | 8 / 8 | 5 / 5 |
+| Argument headers / closes | 24 / 24 | 8 / 8 |
+| Raw string scalars | 78 | 18,235 |
+| Other raw scalars | 171 | 10,272 |
+| Escaped `data.arguments` scalars | 273 | 29,233 |
+| Block closes | 5 | 3 |
 
-块宽大于 1 时，服务还要等待块被送达。缺少提示信息时 `auto` 等待首个能判定通道的标签。未闭合的属性头也会继续等待。上述时间表属于已知模式的样本。适用于任意输入的[形式化保证](KIMI_VERIFICATION.md)包括 UTF-8 残留上界、已解码普通数据的单次交付，以及模板的调用名和完成判定时刻。
+Wider inputs wait for the chunk. Mode `auto` waits for a disambiguating tag.
+An unfinished header also waits. The [proofs](KIMI_VERIFICATION.md) cover UTF-8 buffering,
+delivery of ordinary decoded runs, and template name and completion timing under their respective hypotheses.
 
-## Lean 进程内
+## Native Lean
 
-[KimiBench.lean](../KimiBench.lean) 预载词表和工具，准备输入再开始计时。吞吐循环包括每轮新建、输入、结束和消费。先比较输出字节总数，内容另由回归和证明核对。短会话循环 1,300 次，编码会话循环 100 次。时间分位另采样 100 次和 20 次，单位为一次 `feed` 和对应消费，批量模式为一次完整续写。时钟使用 `IO.monoNanosNow`。
+[KimiBench.lean](../KimiBench.lean) preloads vocabulary, tools and inputs. Throughput includes
+creation, feeds, finish and consumption. Byte totals are checked before timing. Short and
+coding corpora run 1,300 and 100 iterations. Separate latency passes run 100 and 20 iterations,
+using `IO.monoNanosNow` around a feed and its consumer or one batch continuation.
 
-- `stream` 使用 `Parser.feed`，消费数组并累计可见文本、推理和最终 JSON 增量的 UTF-8 字节数。
-- `collect` 使用 `Parser.feed` 和 `Output.consume` 累积整轮结果。
-- `sink` 使用 `feedWith` 直接累计输出字节，省去事件数组。
-- `batch` 使用 `parse` 一次得到整个 `Result`。
+- `stream` counts UTF-8 bytes of text, reasoning and JSON deltas from `Parser.feed`.
+- `collect` also builds the full result with `Output.consume`.
+- `sink` counts bytes with `feedWith`, avoiding event arrays.
+- `batch` calls `parse` for the whole turn.
 
-Linux 峰值 RSS 取吞吐测试结束、独立延迟采样开始前的 `VmHWM`，包含进程启动、词表、样本、分块和运行时内存。多轮共享词表。不能把整个进程的峰值当作每个并发请求的开销。
+Peak RSS is process-wide Linux `VmHWM` after throughput and before the latency pass.
+It includes startup, shared vocabulary, fixtures, chunks and runtime allocations.
 
-| 样本 | 模式 | 每块 ID | token/s | p50 µs | p95 µs | p99 µs | 峰值 MiB |
+| Corpus | Mode | IDs/chunk | Tokens/s | p50 µs | p95 µs | p99 µs | Peak MiB |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 短 | `batch` | 整轮 | 9,532,014 | 6.359 | 22.194 | 23.245 | 25.40 |
-| 短 | `stream` | 1 | 5,707,913 | 0.130 | 0.341 | 1.051 | 25.62 |
-| 短 | `stream` | 16 | 8,668,212 | 1.723 | 2.714 | 2.954 | 25.57 |
-| 短 | `stream` | 64 | 8,790,807 | 6.249 | 8.903 | 9.765 | 25.52 |
-| 短 | `collect` | 1 | 5,214,389 | 0.140 | 0.431 | 1.152 | 25.66 |
-| 短 | `collect` | 16 | 8,259,071 | 1.782 | 2.865 | 3.035 | 25.46 |
-| 短 | `sink` | 1 | 7,225,760 | 0.120 | 0.281 | 0.961 | 25.48 |
-| 短 | `sink` | 16 | 10,143,568 | 1.392 | 2.374 | 2.575 | 25.50 |
-| 编码 | `batch` | 整轮 | 8,520,556 | 123.698 | 730.377 | 744.408 | 27.53 |
-| 编码 | `stream` | 1 | 4,657,399 | 0.220 | 0.310 | 0.390 | 27.63 |
-| 编码 | `stream` | 16 | 7,725,455 | 2.073 | 2.574 | 3.065 | 27.61 |
-| 编码 | `stream` | 64 | 8,117,972 | 7.771 | 9.475 | 11.057 | 27.51 |
-| 编码 | `collect` | 1 | 4,190,522 | 0.250 | 0.341 | 0.460 | 27.60 |
-| 编码 | `collect` | 16 | 7,635,588 | 2.103 | 2.584 | 3.044 | 27.60 |
-| 编码 | `sink` | 1 | 7,192,917 | 0.150 | 0.210 | 0.280 | 27.52 |
-| 编码 | `sink` | 16 | 9,690,969 | 1.743 | 2.063 | 2.474 | 27.63 |
+| Short | `batch` | turn | 9,532,014 | 6.359 | 22.194 | 23.245 | 25.40 |
+| Short | `stream` | 1 | 5,707,913 | 0.130 | 0.341 | 1.051 | 25.62 |
+| Short | `stream` | 16 | 8,668,212 | 1.723 | 2.714 | 2.954 | 25.57 |
+| Short | `stream` | 64 | 8,790,807 | 6.249 | 8.903 | 9.765 | 25.52 |
+| Short | `collect` | 1 | 5,214,389 | 0.140 | 0.431 | 1.152 | 25.66 |
+| Short | `collect` | 16 | 8,259,071 | 1.782 | 2.865 | 3.035 | 25.46 |
+| Short | `sink` | 1 | 7,225,760 | 0.120 | 0.281 | 0.961 | 25.48 |
+| Short | `sink` | 16 | 10,143,568 | 1.392 | 2.374 | 2.575 | 25.50 |
+| Coding | `batch` | turn | 8,520,556 | 123.698 | 730.377 | 744.408 | 27.53 |
+| Coding | `stream` | 1 | 4,657,399 | 0.220 | 0.310 | 0.390 | 27.63 |
+| Coding | `stream` | 16 | 7,725,455 | 2.073 | 2.574 | 3.065 | 27.61 |
+| Coding | `stream` | 64 | 8,117,972 | 7.771 | 9.475 | 11.057 | 27.51 |
+| Coding | `collect` | 1 | 4,190,522 | 0.250 | 0.341 | 0.460 | 27.60 |
+| Coding | `collect` | 16 | 7,635,588 | 2.103 | 2.584 | 3.044 | 27.60 |
+| Coding | `sink` | 1 | 7,192,917 | 0.150 | 0.210 | 0.280 | 27.52 |
+| Coding | `sink` | 16 | 9,690,969 | 1.743 | 2.063 | 2.474 | 27.63 |
 
-## 长单值与异常长前缀
+## Long values and incomplete prefixes
 
-每个主体 ID 都是 22931（5 字节 `hello`）。比较 10,000 与 1,000,000 个主体 ID。流式测试复用 16 个 ID 的固定块。批量测试预建整个输入。`json` 是数组内长字符串，`raw` 是整个 JSON 对象内的长字符串。收尾时间从主体结束计到尾部结构全部处理并检查终止状态，包含最后输出的消费，不含卸载共享词表。
+Each body repeats ID 22931 (five-byte `hello`) 10,000 or 1,000,000 times.
+Streams reuse a 16-ID array. Batch prebuilds the entire input. `json` contains a long string
+in an array, `raw` a long string inside an object. Tail time includes the final structure,
+output consumption and terminal check after the body. The vocabulary stays loaded.
 
-| 场景 | 模式 | 1 万峰值 MiB | 100 万峰值 MiB | 100 万 token/s | 100 万收尾 µs |
+| Case | Mode | 10K peak MiB | 1M peak MiB | 1M tokens/s | 1M tail µs |
 | --- | --- | ---: | ---: | ---: | ---: |
 | `text` | `stream` | 25.60 | 25.61 | 11,220,520 | 6.650 |
 | `string` | `stream` | 25.63 | 25.62 | 8,376,909 | 8.613 |
@@ -77,19 +101,31 @@ Linux 峰值 RSS 取吞吐测试结束、独立延迟采样开始前的 `VmHWM`�
 | `auto` | `stream` | 25.57 | 41.55 | 29,872,799 | 10.376 |
 | `header` | `stream` | 27.62 | 77.56 | 8,432,497 | 88,632.351 |
 
-在已知通道、固定键和固定 JSON 深度下，仅消费增量时，5 MB 正文或值无需保留到结束。运行时保存当前标签、未完成 UTF-8、当前调用的分字段键集合与首个错误，以及 JSON 嵌套栈和词法状态。`feed` 还暂存本块的事件和数据。`collect` 和 `parse` 的输出自然随整轮数据增长。
+With known channels, fixed keys and fixed JSON depth, a delta consumer can discard delivered
+portions of a 5 MB body. State includes the current tag, partial UTF-8, per-call key set and
+first issue, JSON stack and lexical cursor. `feed` buffers the current events. Collection
+and batch results grow with output size.
 
-两种例外在表中单列。`auto` 可能保留全部未判定首段，直到闭标签才整段交付，因此其吞吐数不能用作实时显示速度。`header` 将长串放在参数键里，必须留到头部结束，并在该处处理属性及 JSON 引用。极长键、键数、工具表大小、JSON 深度和单块长度均可增加时间或内存。工具名登记在调用开始时做精确列表查找，分字段去重使用哈希集合。
+`auto` can retain the entire ambiguous prefix until a closing tag, so its throughput gives
+little information about display latency. `header` places the long text in a key and pays
+attribute handling and quoting costs at header end. Key lengths, key counts, registry size,
+JSON depth and chunk width matter. Registration uses exact list lookup at call start.
+Duplicate detection uses a hash set.
 
-## Python 与 JSON Lines 往返
+## Synchronous JSON Lines
 
-[scripts/bench_kimi.py](../scripts/bench_kimi.py) 每次测量启动一个新服务，用空请求完成词表加载。首个请求含进程启动和词表加载约 0.12 秒，未计入下表。随后同步写入一行，刷新并读回一整行，包含两侧 JSON 编解码、管道和 Python 开销。输入为编码会话。批量测 30 轮数据集，流式测 3 轮数据集且 `collect=false`。吞吐包含 `start` 和 `finish`，分位数只计 `feed` 或一次批量请求。内存只计服务进程。
+[bench_kimi.py](../scripts/bench_kimi.py) starts a new process per measurement. A warmup
+request absorbs about 0.12 seconds of startup and vocabulary loading. Timing includes
+both JSON codecs, pipes and Python. The coding corpus runs 30 times in batch and three
+times in streaming mode with `collect=false`. Throughput includes `start` and `finish`.
+Percentiles cover `feed` or one batch request. RSS covers the server process only.
 
-| 每块 ID | token/s | p50 µs | p95 µs | p99 µs | 峰值 MiB |
+| IDs/chunk | Tokens/s | p50 µs | p95 µs | p99 µs | Peak MiB |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 整轮 | 2,079,890 | 776.267 | 2,656.558 | 2,697.100 | 25.59 |
+| turn | 2,079,890 | 776.267 | 2,656.558 | 2,697.100 | 25.59 |
 | 1 | 50,621 | 19.390 | 20.511 | 24.477 | 25.49 |
 | 16 | 544,544 | 28.233 | 32.369 | 37.176 | 25.59 |
 | 64 | 1,114,178 | 53.752 | 63.636 | 75.354 | 25.59 |
 
-对单个交互会话，逐 token 传递能尽早渲染。引擎已经批量返回 ID 时可以整体转发，无需人为拆成多个管道往返。进程内集成可直接调用 [Lean API](KIMI.md#原生-lean-api)。
+Feed individual IDs for earliest display. Forward an existing batch as a unit to avoid
+extra round trips. For an in-process consumer, use the [Lean API](KIMI.md#lean-api).

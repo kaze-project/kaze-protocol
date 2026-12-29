@@ -166,7 +166,7 @@ def help : String :=
   "  {\"op\":\"start\",\"tools\":[],\"collect\":true}\n" ++
   "  {\"op\":\"feed\",\"tokens\":[328,76976,200023,19873]}\n" ++
   "  {\"op\":\"finish\",\"end\":\"stop\"}\n" ++
-  "See README.md for the event contract and completion checks."
+  "See docs/GLIMMER.md for the event contract and completion checks."
 
 def run (v : Vocab) : IO Unit := do
   let input ← IO.getStdin

@@ -1,96 +1,131 @@
-# 延迟、吞吐和内存
+# Glimmer latency, throughput and memory
 
-在本机的长编码样本中，逐 token 输入时，**97.56% 的最终答复字符、98.41% 的参数原文字符**在刚能完整解码的那一步就已经交付。所有调用名、参数键、字段结束、调用结束和块确认事件都在读完对应标签的当步交付。原生 `Parser.feed` 连同增量消费的单 token p99 为 **1.492 µs**。模型生成时间和网络排队另计。
+On the coding fixtures, **97.56% of answer characters** and **98.41% of raw argument
+characters** arrived on the first token that made them decodable. Every call name, key,
+field end, invocation close and block seal arrived with the last token of its tag.
+Single-token `Parser.feed` with a consumer took **1.492 µs at p99**. These measurements
+exclude generation and network queuing.
 
-## 复现
+## Reproduce
 
 ```sh
 lake build glimmer glimmer_bench
 uv run python tests/latency.py
-uv run python scripts/bench.py --json /tmp/glimmer-native.json
-uv run python scripts/bench_pipe.py --json /tmp/glimmer-pipe.json
+uv run python scripts/bench.py --json glimmer-native.json
+uv run python scripts/bench_pipe.py --json glimmer-pipe.json
 ```
 
-[原生记录](bench.json) 和 [JSONL 客户端记录](pipe.json) 含每次测量和各列的中位数。环境为 x86-64 Linux，AMD Eng Sample 100-000000894-04，Lean 4.37.1 Release。记录这些数据时对两个性能脚本分别使用了 `taskset -c 4`，使每组测试固定在一个逻辑 CPU 上。两份记录均为三次独立进程运行，各列取中位数。具体耗时受机器、调度和输入影响。
+[Native](bench.json) and [JSON Lines](pipe.json) records include individual runs and
+column medians for three independent processes. The host ran Linux on AMD x86-64
+with Lean 4.37.1 Release. Each script ran on one logical CPU using `taskset -c 4`.
+Absolute times depend on the host, scheduling and inputs.
 
-[短会话](../tests/turns.json) 有 6 个 assistant 续写、773 个 token、7 次调用。[编码会话](../tests/coding.json) 有 4 个续写、10,695 个 token、5 次调用，含实际 Lean 源文件、长补丁、嵌套 JSON、中文和代码回答。测试输入由作者编写的多轮对话经过所给模板和 tokenizer 生成。基准没有用模型权重做推理。
-
-## 交付会等几个 token
-
-[latency.py](../tests/latency.py) 用逐 token 输入，独立从完整模板样本标出每个 Unicode 标量或结构标签的最后一个字节，再在 BPE 字节区间中定位其 token。延迟为收到事件的 token 序号减去该源位置。拼成一个标量所需的续字节在起算点之前。此处的“当步”只表示额外等待零个 token。
-
-| 观察项 | 短会话当步数 / 总数 | 编码会话当步数 / 总数 | 两组最大额外 token 数 |
+| Fixtures | Turns | IDs | Calls |
 | --- | ---: | ---: | ---: |
-| 私有推理 | 209 / 213 | 474 / 481 | 1 |
-| 可见进度 | 45 / 45 | 65 / 65 | 0 |
-| 最终回答 | 32 / 32 | 4,474 / 4,586 | 1 |
-| 调用名 | 7 / 7 | 5 / 5 | 0 |
-| 参数键 | 20 / 20 | 18 / 18 | 0 |
-| 参数原文 | 376 / 386 | 26,522 / 26,951 | 4 |
-| 参数结束 | 20 / 20 | 18 / 18 | 0 |
-| 调用结束 | 7 / 7 | 5 / 5 | 0 |
-| 外层块闭合 | 7 / 7 | 5 / 5 | 0 |
+| [Short](../tests/turns.json) | 6 | 773 | 7 |
+| [Coding](../tests/coding.json) | 4 | 10,695 | 5 |
 
-`data.raw` 衡量的是原文预览。字符串的 JSON 转义会随原文一起交付。可能变成不同 JSON 类型的值优先给出原文，确定要保留字符串时补交先前的转义片段，其余值在参数闭合时提交。不要把预览的当步比例当成最终 JSON 的当步比例。
+The template and tokenizer rendered constructed conversations with Lean files, long
+patches, nested JSON, multilingual text and code. The benchmarks run without inference.
 
-上述最大等待是样本观测值。适用于任意输入的 [形式化界限](../Glimmer/Proof/Bounds.lean) 是 UTF-8 解码器挂起最多 3 字节，参数内闭标签候选挂起最多 16 个标量。正文末尾的 `to=NAME` 可以任意长，必须等到出现不可能成为路由的字符、控制符或显式结束。无头纯文本回退要等到结束。分块输入时，调用方还要等输入块被送入 `feed`。
+## Delivery delay
 
-## Lean 进程内
+[latency.py](../tests/latency.py) locates the last byte of each scalar or structural
+tag in the BPE spans. Delay counts the tokens between that source position and delivery.
+Immediate means zero additional tokens. The bytes needed to finish a scalar precede the clock.
 
-[Bench.lean](../Bench.lean) 预先载入词表、工具和 ID 数组。吞吐测量包括每轮新建解析器、处理所有输入和结束操作，排除了分词、样本文件读取和传输。额外的延迟采样用单调时钟包围一次 `feed` 及相应消费，批处理则计整个续写。短样本吞吐循环 2,000 轮，另采样 80 轮。长样本吞吐循环 142 轮，另采样 12 轮。
+| Observation | Short, immediate / total | Coding, immediate / total | Max extra IDs |
+| --- | ---: | ---: | ---: |
+| Reasoning | 209 / 213 | 474 / 481 | 1 |
+| Commentary | 45 / 45 | 65 / 65 | 0 |
+| Answer | 32 / 32 | 4,474 / 4,586 | 1 |
+| Call name | 7 / 7 | 5 / 5 | 0 |
+| Key | 20 / 20 | 18 / 18 | 0 |
+| Raw value | 376 / 386 | 26,522 / 26,951 | 4 |
+| Field end | 20 / 20 | 18 / 18 | 0 |
+| Call close | 7 / 7 | 5 / 5 | 0 |
+| Block seal | 7 / 7 | 5 / 5 | 0 |
 
-- `stream` 使用 `Parser.feed`，消费增量并累计文本和 JSON 字节数。
-- `collect` 还用 `Output.consume` 维护完整结果。
-- `sink` 用 `feedWith` 直接累计字节数。
-- `batch` 用 `parse` 一次解析整段并返回完整结果。
+`data.raw` measures preview latency. A known string streams escaped JSON alongside the raw
+value. An ambiguous value can wait until a string commitment or field close for its JSON.
 
-每个场景先核对输出字节数，完整的内容正确性另由回归和证明检查。RSS 取 Linux 进程的 `VmHWM`，包括运行时、词表、样本、分块和延迟统计数组，不能直接解释为单个请求的增量内存。
+These maxima describe the fixtures. The [general bounds](../Glimmer/Proof/Bounds.lean)
+are three pending UTF-8 bytes and 16 pending delimiter scalars inside an argument.
+A possible `to=NAME` suffix has no length limit. Plain-text fallback waits for end.
+Feeding larger chunks also delays the first observation until the chunk arrives.
 
-| 样本 | 模式 | 每块 ID | token/s | p50 µs | p95 µs | p99 µs | 峰值 RSS MiB |
+## Native Lean
+
+[Bench.lean](../Bench.lean) preloads the vocabulary, tools and IDs. Throughput includes
+parser creation and finishing. Timings exclude tokenization, file reads and transport.
+A separate monotonic-clock pass measures a feed plus its consumer or a whole batch turn.
+The short workload uses 2,000 throughput and 80 latency iterations. Coding uses 142 and 12.
+
+- `stream` consumes `Parser.feed` events and counts text and JSON bytes.
+- `collect` also maintains the full result with `Output.consume`.
+- `sink` counts bytes directly with `feedWith`.
+- `batch` returns the complete result of `parse`.
+
+Each scenario checks byte counts. Regression tests check the contents.
+Linux `VmHWM` includes the runtime, vocabulary, fixtures, chunks and latency arrays.
+
+| Corpus | Mode | IDs/chunk | Tokens/s | p50 µs | p95 µs | p99 µs | Peak RSS MiB |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 短 | `batch` | 整段 | 3,132,157 | 32.560 | 101.424 | 106.032 | 13.71 |
-| 短 | `stream` | 1 | 2,494,838 | 0.281 | 1.122 | 1.753 | 17.73 |
-| 短 | `stream` | 8 | 3,026,532 | 2.453 | 4.537 | 5.028 | 15.73 |
-| 短 | `stream` | 16 | 3,107,005 | 5.237 | 7.791 | 9.204 | 13.71 |
-| 短 | `stream` | 64 | 3,176,376 | 17.456 | 23.786 | 25.038 | 13.61 |
-| 短 | `collect` | 16 | 2,998,725 | 5.449 | 8.122 | 9.314 | 13.83 |
-| 短 | `sink` | 16 | 3,411,270 | 4.818 | 7.241 | 7.632 | 13.62 |
-| 编码 | `batch` | 整段 | 2,378,768 | 485.257 | 2778.322 | 2810.150 | 19.58 |
-| 编码 | `stream` | 1 | 1,959,488 | 0.431 | 1.082 | 1.492 | 23.78 |
-| 编码 | `stream` | 16 | 2,417,815 | 6.149 | 9.995 | 11.688 | 19.71 |
-| 编码 | `collect` | 16 | 2,415,272 | 6.379 | 10.316 | 12.028 | 19.71 |
+| Short | `batch` | turn | 3,132,157 | 32.560 | 101.424 | 106.032 | 13.71 |
+| Short | `stream` | 1 | 2,494,838 | 0.281 | 1.122 | 1.753 | 17.73 |
+| Short | `stream` | 8 | 3,026,532 | 2.453 | 4.537 | 5.028 | 15.73 |
+| Short | `stream` | 16 | 3,107,005 | 5.237 | 7.791 | 9.204 | 13.71 |
+| Short | `stream` | 64 | 3,176,376 | 17.456 | 23.786 | 25.038 | 13.61 |
+| Short | `collect` | 16 | 2,998,725 | 5.449 | 8.122 | 9.314 | 13.83 |
+| Short | `sink` | 16 | 3,411,270 | 4.818 | 7.241 | 7.632 | 13.62 |
+| Coding | `batch` | turn | 2,378,768 | 485.257 | 2778.322 | 2810.150 | 19.58 |
+| Coding | `stream` | 1 | 1,959,488 | 0.431 | 1.082 | 1.492 | 23.78 |
+| Coding | `stream` | 16 | 2,417,815 | 6.149 | 9.995 | 11.688 | 19.71 |
+| Coding | `collect` | 16 | 2,415,272 | 6.379 | 10.316 | 12.028 | 19.71 |
 
-长样本逐 token 延迟统计含每次运行 128,340 个观测，16 个 ID 一块时为 8,040 个。长样本批处理只有 48 个整段观测，表中的 p99 在这种样本量下就是该轮的最大值。
+Each coding run has 128,340 single-ID latency samples or 8,040 samples at width 16.
+For the 48 batch observations the reported p99 is the maximum.
 
-## 同步 JSONL 客户端
+## Synchronous JSON Lines
 
-[bench_pipe.py](../scripts/bench_pipe.py) 使用编码样本和 Python 标准库。每轮与同一常驻 Lean 子进程通信，每次请求都要等待一行结果。计时包含 Python JSON 编码、管道、服务端请求解码、解析、响应序列化、刷新和 Python 响应解码。流式设置为 `collect:false`，批处理返回完整结果。吞吐包括 `start`、`finish` 和工具配置，逐块分位数单独计 `feed` 往返。启动和词表加载在计时之前。
+[bench_pipe.py](../scripts/bench_pipe.py) sends coding turns to a warm Lean process and
+waits for one response per request. Timing includes Python encoding and decoding, pipe
+transfer, server decoding, parsing, serialization and flushing. Streams use `collect:false`.
+Batch returns a summary. Throughput includes `start`, tools and `finish`. Streaming percentiles
+time `feed` round trips. Startup and vocabulary loading happen before measurement.
 
-| 输入方式 | token/s | p50 µs | p95 µs | p99 µs |
+| Request | Tokens/s | p50 µs | p95 µs | p99 µs |
 | --- | ---: | ---: | ---: | ---: |
-| 每次 1 个 ID | 53,407 | 18.13 | 21.23 | 23.39 |
-| 每次 16 个 ID | 483,838 | 31.02 | 37.98 | 42.48 |
-| 每次 64 个 ID | 872,697 | 67.01 | 82.88 | 100.97 |
-| 整段 | 1,230,865 | 1,175.32 | 4,978.96 | 5,087.46 |
+| 1 ID | 53,407 | 18.13 | 21.23 | 23.39 |
+| 16 IDs | 483,838 | 31.02 | 37.98 | 42.48 |
+| 64 IDs | 872,697 | 67.01 | 82.88 | 100.97 |
+| Whole turn | 1,230,865 | 1,175.32 | 4,978.96 | 5,087.46 |
 
-## 长输出与内存
+## Long values and memory
 
-[长输入探针](../Bench.lean) 重复 ID 19873 对应的 `Hello`，分别产生 50,000 和 5,000,000 字节的主体。流式版本复用同一个 16-ID 输入块。尾部时间 `tailNs` 是最后一小块结构和结束处理的时间，包含字节计数，不包含把结果写到网络或终端。各行都是进程级测量。
+The [long-input probe](../Bench.lean) repeats ID 19873 (`Hello`) to produce bodies of
+50,000 or 5,000,000 bytes. Streams reuse a 16-ID array. `tailNs` covers final structure,
+termination and byte counting, excluding terminal or network writes. Each row is a process.
 
-| 场景 | 1 万主体 ID 峰值 MiB | 100 万主体 ID 峰值 MiB | 100 万主体 ID 尾部 µs |
+| Workload | 10K body IDs, MiB | 1M body IDs, MiB | 1M body IDs, tail µs |
 | --- | ---: | ---: | ---: |
-| 用户正文，stream | 13.67 | 13.71 | 9.574 |
-| 字符串参数，stream | 13.66 | 13.73 | 23.816 |
-| 无类型提示的 Hello，stream | 13.65 | 13.84 | 24.708 |
-| 无类型提示的有效 JSON 数组，stream | 15.55 | 23.62 | 28.142 |
-| 相同数组原文，提示为 string 或 null，stream | 13.73 | 13.67 | 22.734 |
-| 字符串参数，collect | 15.61 | 33.72 | 27.062 |
-| 字符串参数，batch | 17.62 | 57.62 | 整段计时 |
+| Answer, stream | 13.67 | 13.71 | 9.574 |
+| String, stream | 13.66 | 13.73 | 23.816 |
+| Untyped Hello, stream | 13.65 | 13.84 | 24.708 |
+| Untyped JSON array, stream | 15.55 | 23.62 | 28.142 |
+| Same array under string/null, stream | 13.73 | 13.67 | 22.734 |
+| String, collect | 15.61 | 33.72 | 27.062 |
+| String, batch | 17.62 | 57.62 | whole turn |
 
-无类型提示时 `H` 已经排除了所有合法 JSON，因此后续直接流式转义。数组用 `["Hello…"]`。没有提示时整个数组原文都需保留，直到闭合后确定它是 JSON 数组。允许字符串或 null 时，见到 `[` 就能排除 null，因而不需保留大字段。无外围空白的合法 JSON 直接复用字符串。需要去空白、转义很长的未决前缀或复制到输出汇总时，末步仍可能要做与参数长度成比例的工作。
+For untyped `Hello`, the initial `H` rules out JSON and allows immediate escaping.
+The untyped array `["Hello…"]` must stay available until closure. Under string/null,
+`[` rules out null immediately. An unpadded valid JSON value can reuse its string.
+Trimming, escaping a large pending prefix or copying into the summary can still take
+time proportional to the value length on the last step.
 
-### 部署时的空间开销
-
-- 词表为 2,012,649 字节，可以在请求间共享。工具查找随工具表长度增长，字段查找与类型提示推导取决于相应 schema。引用推导有深度预算。
-- 只消费增量时，除当前输入块和事件外，保留工具表、当前调用已见键、读到一半的标签或路由、当前未决值和 JSON 嵌套栈。已交付的普通正文和已确定为字符串的正文无需留在解析器内。不能对任意不合法的长头部、长属性或大 JSON 值承诺固定空间。
-- 需要保留结果时，汇总器还保存文本视图、每个调用的参数与诊断、当前参数的原文预览。批处理还要有完整 ID 数组。高并发环境可共享词表，限制生成预算，逐步消费小块增量，释放旧状态和已消费的事件。
+Share the 2,012,649-byte vocabulary. Lookup depends on registry size and schema shape,
+with a depth budget for references. Deltas require the current chunk, events, registry,
+seen keys, partial tag or route, unresolved value and JSON stack. Delivered text and
+committed strings can be discarded. Long headers, attributes and JSON values have no
+fixed space bound. Collection adds text views, arguments, diagnostics and the live preview.
+Batch also retains all IDs. Bound generation and release old states and consumed events.

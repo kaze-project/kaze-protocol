@@ -1,72 +1,66 @@
 # Kaze Protocol
 
-[中文使用说明](README.zh-CN.md)
+Kaze parses a stream of token IDs into reasoning, visible text and tool calls.
+Each parser is a Lean 4 library with a JSON Lines CLI and machine-checked proofs.
 
-Lean 4 streaming parsers for reasoning, visible text and tool calls.
-Each parser has its own protocol specification, proofs and JSON Lines CLI.
-Run `lake build` and `lake test` from the repository root to build and test all four without model weights.
+## Try a truncated tool call
 
-| Model | CLI | Protocol and proofs | Verification |
-|---|---|---|---|
-| [Muse Glimmer 1.5](#muse-glimmer-15) | `glimmer` | [ATEM](docs/VERIFICATION.md) | `scripts/verify.sh` |
-| [Kimi K3.1 Pro](docs/KIMI.md) | `kimi` | [XTML](docs/KIMI_VERIFICATION.md) | `scripts/verify_kimi.sh` |
-| [DeepSeek V4.1 Flash](docs/DEEPSEEK.md) | `deepseek` | [DSML](docs/DEEPSEEK-VERIFICATION.md) | `scripts/verify_deepseek.sh` |
-| [GLM-5.3](docs/GLM53.md) | `glm53` | [GLM](docs/GLM53-VERIFICATION.md) | `scripts/verify_glm53.sh` |
-
-The CLIs are in `.lake/build/bin/`. Kimi uses a synthetic vocabulary in `lake test`.
-For the Kimi CLI and its verification script, set `KIMI_VOCAB` to the official `tiktoken.model` file.
-Run `scripts/package.sh` to package all four CLIs and the source code.
-
-[Kaze.Stream](Kaze/Stream.lean) defines the shared stream operations. [Kaze.Proof.Stream](Kaze/Proof/Stream.lean) proves that pushing outputs directly into a consumer agrees with collecting and folding the output list.
-
-[SGLang tool call checks](tests/sgl/README.md) compare the Python and Rust parsers with the original calls and Lean results across streaming boundaries.
-
-## Muse Glimmer 1.5
-
-A Lean 4 streaming parser for Muse Glimmer 1.5. Feed it the tools available for
-a turn and the assistant's newly generated token IDs. It emits reasoning,
-visible text and incremental tool calls.
-
-[Protocol](docs/PROTOCOL.md) · [Proofs](docs/VERIFICATION.md) · [Benchmarks](docs/PERFORMANCE.md)
-
-### Run
-
-Install [Elan](https://github.com/leanprover/elan) and run from the repository
-root. The pinned toolchain and bundled vocabulary are sufficient for the Lean
-build and tests. No model weights are required.
+Install [Elan](https://github.com/leanprover/elan) and run these commands from the repository root.
+The [pinned toolchain](lean-toolchain) builds and tests all four parsers without model weights.
 
 ```sh
 lake build
 lake test
-.lake/build/bin/glimmer < examples/stream.jsonl
-.lake/build/bin/glimmer < examples/cutoff.jsonl
+.lake/build/bin/glm53 < examples/glm53/cutoff.jsonl
 ```
 
-Use [Glimmer.Parser](Glimmer/Parser.lean) from [Lean](examples/Use.lean) or
-send JSON Lines to the CLI from [another language](examples/consume.py).
-Append argument deltas by call index. A complete call has a closed invocation
-and decodable JSON object. Validate the tool, arguments and permissions before
-execution.
+The [sample](examples/glm53/cutoff.jsonl) calls `read` twice. In the last response, call 0 is complete with
+`{"path": "src/lib.py", "lines": [1, 20]}`. Call 1 stops at `tests/test` and reports `complete=false`.
+The turn ends with `status.fault="incompleteTool"`. Replay [the full stream](examples/glm53/stream.jsonl)
+to see the second path reach `tests/test_main.py`.
 
-### Verify
+Start a new parser for each turn with its tool declarations. Feed only newly generated token IDs, preserving special tokens.
+Append `arguments` by call `index`, including any final events from `finish`.
+Before executing a tool, check completion, validate the full schema and enforce permissions in your application.
 
-```sh
-uv run scripts/verify.sh
-```
+## Parsers
 
-This builds the parser, audits proof dependencies, replays the proofs with
-Lean's kernel checker and runs the examples and protocol tests. To also
-regenerate and compare the vocabulary and template fixtures in memory, point
-`MODEL_DIR` at the original Glimmer tokenizer and chat template directory.
+| Model and guide | CLI | Protocol | Resources |
+| --- | --- | --- | --- |
+| [Muse Glimmer 1.5](docs/GLIMMER.md) | `glimmer` | ATEM | [Proofs](docs/VERIFICATION.md) · [Checks](scripts/verify.sh) · [Benchmarks](docs/PERFORMANCE.md) |
+| [Kimi K3.1 Pro](docs/KIMI.md) | `kimi` | XTML | [Proofs](docs/KIMI_VERIFICATION.md) · [Checks](scripts/verify_kimi.sh) · [Benchmarks](docs/KIMI_PERFORMANCE.md) |
+| [DeepSeek V4.1 Flash](docs/DEEPSEEK.md) | `deepseek` | DSML | [Proofs](docs/DEEPSEEK-VERIFICATION.md) · [Checks](scripts/verify_deepseek.sh) · [Benchmarks](docs/DEEPSEEK-PERFORMANCE.md) |
+| [GLM-5.3](docs/GLM53.md) | `glm53` | GLM tool tags | [Proofs](docs/GLM53-VERIFICATION.md) · [Checks](scripts/verify_glm53.sh) · [Benchmarks](docs/GLM53-PERFORMANCE.md) |
 
-```sh
-uv run --with-requirements tests/requirements.txt scripts/verify.sh "$MODEL_DIR"
-```
+`lake test` uses a synthetic Kimi vocabulary. For the Kimi CLI and verification script, set `KIMI_VOCAB` to the official `tiktoken.model` file.
+The [data directory](data/) contains the other three vocabularies and their notices.
 
-The proofs relate the implementation to the [specification](Glimmer/Spec.lean)
-for arbitrary finite input, including chunk invariance and irrevocable output.
-The [round-trip theorem](Glimmer/Proof/Template.lean) has additional assumptions
-about unambiguous template messages. Protocol policy, tokenizer provenance and
-the JSON Lines transport require separate checks.
+## What Lean proves
 
-See the vocabulary [notice](data/NOTICE) and [license](data/LICENSE).
+For any finite token sequence, including malformed and truncated input, each parser agrees with its own specification.
+For a fixed configuration and end signal, [streaming and batch parsing agree](Glimmer/Proof/Streaming.lean)
+on output and status for every partition. Event boundaries can vary. [Committed text and arguments](Glimmer/Proof/Stability.lean) are append-only.
+
+All four parsers share [stream operations](Kaze/Stream.lean). The [`push_eq` theorem](Kaze/Proof/Stream.lean)
+shows that consuming events as they arrive gives the same result as collecting them and folding the list in order.
+
+Recovering the original call also depends on the template. For [valid DeepSeek messages](DeepSeek/Proof/JsonObject.lean),
+the decoded object preserves key order and whitespace in keys. For [Kimi](Kimi/Proof/Ambiguity.lean),
+two different argument lists can produce identical text once control tokens are converted to ordinary bytes.
+
+The proofs cover the Lean parsers. Separate tests check tokenizer data, chat templates and JSON Lines.
+The [SGLang comparison](tests/sgl/README.md) replays the same calls against a pinned upstream revision.
+
+### Is `12` a string or an integer?
+
+The [GLM-4.7 specification](Glm53/Spec/Glm47.lean) considers one call with one required field.
+A candidate must satisfy the schema and render back to the exact input.
+
+| Field type | Raw text | Possible source values | Kaze result |
+| --- | --- | --- | --- |
+| String | `12` | `"12"` | `"12"` |
+| String or integer | `12` | `"12"` and `12` | `12` by policy |
+| String or integer | `-0` | `"-0"` | `"-0"` since integer zero renders as `0` |
+
+For these schemas, [adding `"allOf": [{}]` at the root](Glm53/Proof/Glm47.lean) preserves the call and any missing-field diagnostic.
+The proof remaps GLM-4.7 control IDs to GLM-5.3 IDs. The `glm53` CLI expects GLM-5.3 IDs.
