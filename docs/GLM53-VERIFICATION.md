@@ -154,6 +154,41 @@ These results are specific to that one required field and the two source types.
 Other unions, cross-field constraints and general schema composition remain outside
 this proof. `ambiguous` is a separate predicate. The CLI event format stays the same.
 
+## Generation guarantees
+
+The [generation program](../Glm53/Generation.lean) describes a single required
+call. It emits literal tool and field names, dedicated control IDs and raw UTF-8
+string values. The [proofs](../Glm53/Proof/Generation.lean) compare the executable
+Lean matcher with a source relation, `Writes`, over expanded bytes and controls.
+
+| Theorem | Guarantee |
+| --- | --- |
+| `canonical` | Every BPE segmentation of the canonical call with the declared key order and ordinary payload bytes satisfies `Writes`. |
+| `accepts_writes` | The matcher accepts exactly the complete words with a source argument list. |
+| `mask_iff` | A non-stop token is allowed exactly when some suffix can complete a valid call to a selected tool. A stop is allowed exactly when the prefix is already a complete call. |
+| `preserves`, `stop_preserves` | On every chunking of a permitted completed call, the parser yields one clean call with the selected name and the exact ordered string object. |
+
+The liveness proof assumes a single-token spelling for every byte. The
+[vocabulary check](../tests/glm53/protocol.py) checks all 256. A possible
+continuation gives no bound on when a sampler will choose to finish.
+
+Lean checks the reference matcher and streaming parser. The EBNF printer,
+XGrammar compiler and CPU masking kernel are covered by a separate
+[integration test](../tests/glm53/generation.py). Run it without model weights.
+
+```sh
+lake build glm53
+uv run --no-project --python 3.12 --with xgrammar==0.2.9 python examples/glm53/generate.py
+uv run --no-project --python 3.12 --with xgrammar==0.2.9 python tests/glm53/generation.py
+```
+
+The example assigns a higher logit to `:` than to the key opener after `read`.
+Masking removes the colon and the streamed result is `read {"path": "src"}`.
+The integration test compares all 154,880 logit positions before each token,
+including the stop. XGrammar 0.2.8 and 0.2.9 matched at all 75 steps.
+With 0.2.7 the first value mask admitted invalid UTF-8 leads `C0` and `C1`
+and excluded valid pieces such as `ED 95 9C` (한). The example rejects older versions.
+
 ## External checks
 
 The theorems concern pure Lean and the stated definitions. The external renderer and

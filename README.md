@@ -23,6 +23,23 @@ Start a new parser for each turn with its tool declarations. Feed only newly gen
 Append `arguments` by call `index`, including any final events from `finish`.
 Before executing a tool, check completion, validate the full schema and enforce permissions in your application.
 
+## Constrain a GLM-5.3 call
+
+After `<tool_call>read`, should the sampler allow a colon? With only `read(path: string)`
+registered, the next ID must be the dedicated `<arg_key>`. A colon inside the path is data.
+
+Kaze can export an XGrammar rule and compute a [reference next-token mask](docs/GLM53.md#constrained-generation)
+for one required call with string arguments. The [CPU example](examples/glm53/generate.py)
+gives the colon the highest score, masks before sampling and streams the chosen IDs back to Kaze.
+
+```sh
+lake build glm53
+uv run --no-project --python 3.12 --with xgrammar==0.2.9 python examples/glm53/generate.py
+```
+
+Lean proves [prefix viability and argument recovery](docs/GLM53-VERIFICATION.md#generation-guarantees)
+for the reference matcher. A separate test compares its masks with XGrammar.
+
 ## Parsers
 
 | Model and guide | CLI | Protocol | Resources |

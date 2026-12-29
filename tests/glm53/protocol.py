@@ -555,6 +555,35 @@ def parameters(p):
         assert c["arguments"] == '{"a": ' + keep and c["preview"] == dict(key="a", raw=keep)
 
 
+def generation(p):
+    schema = dict(type="object", properties={"path": {"type": "string"}}, required=["path"])
+    tools = [dict(name="read", parameters=schema)]
+    grammar = p.send(dict(op="grammar", tools=tools))
+    equivalent = [dict(name="read", parameters=dict(schema, allOf=[{}]))]
+    assert p.send(dict(op="grammar", tools=equivalent)) == grammar
+    for unsupported in [dict(schema, required=[]), dict(schema, allOf=[{"maxProperties": 0}]),
+                        dict(schema, properties={"path": {"type": "string", "enum": ["a"]}})]:
+        p.send(dict(op="grammar", tools=[dict(name="read", parameters=unsupported)]), error=True)
+
+    def mask(ids):
+        return p.send(dict(op="mask", tools=tools, tokens=ids))["allowed"]
+
+    # The four ordinary pieces spell <arg_key> but cannot open a key.
+    start = [OPEN, 878]
+    spelling = [27, 858, 3097, 29]
+    assert b"".join(map(piece, spelling)) == piece(KEY)
+    assert mask(start) == [KEY]
+    for wrong in [spelling, raw(":"), [CLOSE], [154820]]:
+        p.send(dict(op="mask", tools=tools, tokens=start + wrong), error=True)
+    before = start + [KEY, 2343, END_KEY]
+    assert mask(before) == [VALUE]
+    data = before + [VALUE]
+    allowed = mask(data)
+    assert 25 in allowed and END_VALUE in allowed and KEY not in allowed
+    assert END_VALUE not in mask(data + raw(b"\xe0"))
+    assert mask(data + [END_VALUE, CLOSE]) == list(STOPS)
+
+
 def fuzz(p, full):
     chars = ["a", "/", "\n", "\x00", " ", "漢", "🚀", "\\", '"', "é", "<", "∑", ".", "\t", ">"]
     alphabet = [0, 1, 2, 7, 8, 13, 32, 58, 220, 256, 999999, *STOPS,
@@ -604,6 +633,7 @@ def main():
         controls(p)
         utf8(p)
         parameters(p)
+        generation(p)
         fuzz(p, args.full)
     finally:
         p.close()

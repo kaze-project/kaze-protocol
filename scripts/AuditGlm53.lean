@@ -47,6 +47,11 @@ run_cmd do
 #print axioms Glm53.Parser.preview_sound
 #print axioms Glm53.Parser.arguments_prefix
 #print axioms Glm53.JsonPrefix.prefix_iff
+#print axioms Glm53.Generation.mask_iff
+#print axioms Glm53.Generation.accepts_writes
+#print axioms Glm53.Generation.preserves
+#print axioms Glm53.Generation.canonical
+#print axioms Glm53.Generation.stop_preserves
 #print axioms Glm53.Parser.complete_sound
 #print axioms Glm53.Parser.counts_exact
 #print axioms Glm53.Parser.complete_decodes

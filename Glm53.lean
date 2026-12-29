@@ -5,6 +5,7 @@ import Glm53.Proof.Bounds
 import Glm53.Proof.Clean
 import Glm53.Proof.Decoded
 import Glm53.Proof.Fragments
+import Glm53.Proof.Generation
 import Glm53.Proof.Glm47
 import Glm53.Proof.Lifecycle
 import Glm53.Proof.Markers

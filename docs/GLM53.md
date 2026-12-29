@@ -97,6 +97,8 @@ printf '%s\n' '{"tokens":[154842,14978,154843,878,154844,154829],"tools":[{"name
 | `{"op":"start","tools":[],"collect":true}` | Replace the live stream. Disable collection to discard delivered data. | Empty `events`, `status` |
 | `{"op":"feed","tokens":[154842,14978]}` | Append fresh IDs. | `events`, `status` |
 | `{"op":"finish","end":"length"}` | Finish, defaulting to `eof`. | `events`, `status` and optional `output` |
+| `grammar` with `tools` | Compile one required call. | `ebnf` |
+| `mask` with `tools` and `tokens` | Check a complete generation prefix. | `allowed` token IDs |
 
 Tools default to an empty array. IDs must be natural numbers. Invalid requests return
 `{"error":"..."}` and preserve the session. Out-of-range natural IDs are stream faults.
@@ -128,6 +130,55 @@ A cutoff never adds missing quotes, braces or calls.
   as `unknownTool`, `duplicate`, `unexpected`, `typeMismatch` or `missing`. All except
   `unknownTool` carry a key. The first key wins. Required keys are checked at close.
 - A later error preserves closed calls. Check `status.terminal` separately for turn completion.
+
+## Constrained generation
+
+Use this mode when the caller has already decided to require one tool call.
+Start the matcher at the tool opener. Reasoning, free replies and parallel
+calls are outside this grammar. The existing parser still accepts its usual
+wider input. Neither generation operation changes the active parsing session.
+
+Send these two JSON Lines to `.lake/build/bin/glm53`.
+
+```jsonl
+{"op":"grammar","tools":[{"name":"read","parameters":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}}]}
+{"op":"mask","tools":[{"name":"read","parameters":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}}],"tokens":[154843,878]}
+```
+
+The first returns XGrammar EBNF. The second returns `{"allowed":[154847]}`.
+The prefix is `<tool_call>read`. The next ID opens the key. The four ordinary
+IDs `[27,858,3097,29]` decode to the same text as 154847 and cannot open a key.
+Inside a value, ordinary bytes spelling `</arg_value>` stay in the string.
+
+### Supported declarations
+
+- Supply one or more tools using the [parser's registry](#lean-api). Every
+  tool needs `type: "object"` parameters and a `properties` map. An empty
+  map allows a call with no arguments.
+- Each property has `type: "string"`. List every key once in `required`.
+  Generation follows that array's order, even if the property map differs.
+  Empty values and any valid UTF-8 text are allowed.
+- The compiler accepts annotations `title` and `description`, boolean
+  `additionalProperties`, and a root `"allOf": [{}]`. It always emits exactly
+  the declared fields. Unsupported schemas return an error for the whole request.
+
+### Applying the mask
+
+For each request, pass the EBNF to the [example compiler](../examples/glm53/generate.py).
+This compiler uses the bundled ordinary byte table. It reserves the 36 added IDs
+by giving them an invalid UTF-8 spelling in XGrammar's private matching table.
+Only explicit `Token(id)` rules and the configured stop IDs can match them.
+The model's tokenizer and input IDs stay unchanged. Using a tokenizer that exposes
+the added IDs as ordinary text to the matcher can let a payload consume a delimiter.
+
+Fill the mask before sampling. Feed each sampled ID to both the matcher and the
+parser. A stop ID is allowed only after the closing call tag. A length limit may
+still interrupt generation. Check completion before executing a tool.
+
+The `mask` operation is a reference for testing. It replays the entire prefix
+and scans the vocabulary, returning an error if no branch survives. For serving,
+keep a compiled XGrammar matcher per stream and share the compiler across requests.
+Use XGrammar 0.2.8 or newer. See the [version checks and proof scope](GLM53-VERIFICATION.md#generation-guarantees).
 
 ## Protocol
 

@@ -1,4 +1,5 @@
 import Glm53.Parser
+import Glm53.Generation
 
 /-! JSON Lines transport. Each input line yields one flushed response.
 All interpretation of token ids and tool calls is in the Lean library. -/
@@ -106,6 +107,8 @@ structure Session where
 
 inductive Request where
   | batch (tools : Tools) (ids : Array TokenId) (reason : End)
+  | grammar (ebnf : String)
+  | mask (tools : Tools) (choices : List (Generation.Choice tools)) (ids : Array TokenId)
   | start (tools : Tools) (collect : Bool)
   | feed (ids : Array TokenId)
   | finish (reason : End)
@@ -115,6 +118,12 @@ def prepare (j : Json) : Except String Request := do
   let op ← ((j.getObjVal? "op").toOption.getD (.str "parse")).getStr?
   match op with
   | "parse" => return .batch (← tools j) (← ids j) (← ending j)
+  | "grammar" =>
+    if (j.getObjVal? "tokens").isOk then throw "use mask to check a prefix"
+    return .grammar (Generation.ebnf (← Generation.choices (← tools j)))
+  | "mask" =>
+    let ts ← tools j
+    return .mask ts (← Generation.choices ts) (← ids j)
   | "start" =>
     if (j.getObjVal? "tokens").isOk then throw "use feed after start"
     let keep ← ((j.getObjVal? "collect").toOption.getD (.bool true)).getBool?
@@ -125,7 +134,7 @@ def prepare (j : Json) : Except String Request := do
   | "finish" =>
     if (j.getObjVal? "tokens").isOk then throw "use feed for tokens before finish"
     return .finish (← ending j)
-  | _ => throw "op must be parse, start, feed or finish"
+  | _ => throw "op must be parse, grammar, mask, start, feed or finish"
 
 def streamed (o : Option Output) (q : Parser × Array Event) (final : Bool) :
     Option Session × Json :=
@@ -137,6 +146,14 @@ def streamed (o : Option Output) (q : Parser × Array Event) (final : Bool) :
 
 def dispatch (v : Vocab) (s : Option Session) (r : Request) : Option Session × Json :=
   match r, s with
+  | .grammar g, _ => (s, .mkObj [("ebnf", g)])
+  | .mask _ cs ids, _ => Id.run do
+    let qs := Generation.residuals cs v ids.toList
+    if qs.isEmpty then return (s, .mkObj [("error", "invalid generation prefix")])
+    let mut allowed := #[]
+    for id in [:154856] do
+      if Generation.permits v qs id then allowed := allowed.push (id : Json)
+    return (s, .mkObj [("allowed", .arr allowed)])
   | .batch ts xs e, _ =>
     let result := parse v ts xs e
     (s, .mkObj [("output", output result.output), ("status", status result.status)])
@@ -163,6 +180,7 @@ def help : String :=
   "  {\"op\":\"start\",\"tools\":[],\"collect\":true}\n" ++
   "  {\"op\":\"feed\",\"tokens\":[154842,14978]}\n" ++
   "  {\"op\":\"finish\",\"end\":\"stop\"}\n" ++
+  "Use grammar or mask for a single required string-argument call.\n" ++
   "See docs/GLM53.md for the event contract and completion checks."
 
 def run (v : Vocab) : IO Unit := do
