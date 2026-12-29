@@ -1,16 +1,16 @@
-<h1 align="center">
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/kaze-protocol-logo-dark.svg">
     <img src="docs/assets/kaze-protocol-logo-light.svg" width="288" alt="Kaze Protocol">
   </picture>
-</h1>
+</p>
 
 **Kaze Protocol is a formally verified specification and reference implementation for LLM tool calling.**
 
 It defines how to turn token IDs into reasoning, visible text and function calls.
 Lean 4 proves that each streaming parser agrees with its model's specification, even if a response ends halfway through an argument.
 
-[Documentation](https://kaze-project.org/docs/protocol) · [Quickstart](#quickstart) · [Parsers](#parsers) · [Proofs](#what-lean-proves) · [SGLang comparison](tests/sgl/README.md)
+[Documentation](https://kaze-project.org/docs/protocol/) · [Quickstart](#quickstart) · [Parsers](#parsers) · [Proofs](#what-lean-proves) · [SGLang comparison](tests/sgl/README.md)
 
 ## Quickstart
 
