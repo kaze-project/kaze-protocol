@@ -63,6 +63,8 @@ run_cmd do
 #print axioms Glm53.Parser.template_roundtrip
 #print axioms Glm53.Spec.value_exact
 #print axioms Glm53.Parser.template_dictionary
+#print axioms Glm47.parse_required_string
+#print axioms Glm47.ambiguous_integer
 #print axioms Glm53.Parser.template_implicit
 #print axioms Glm53.Parser.template_terminated
 #print axioms Glm53.parse_template

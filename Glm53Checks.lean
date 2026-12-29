@@ -91,6 +91,20 @@ def nested (v : Vocab) : IO Unit := do
     r#"{"a":[1,{"x":true,"y":[null,"😀",2]}],"b":{"n":-7.0e+04},"c":["𝄞"]}"#)
     s!"nested argument decoding {a.compress}"
 
+-- zai-org/GLM-4.7 at 602d01e renders both "12" and 12 as this same call.
+-- These are original 4.7 IDs, including the single BPE token for 12.
+def glm47 (v : Vocab) : IO Unit := do
+  let ts ← IO.ofExcept <| Tools.parse
+    r#"[{"name":"read","parameters":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"],"allOf":[{}]}}]"#
+  let ids := #[151352, 878, 151356, 2343, 151357, 151358, 98886, 151359, 151353]
+  let r := streamed v ts (ids.map Glm47.reindex) 1
+  let some c := r.output.calls[0]? | throw (IO.userError "missing GLM-4.7 read call")
+  check (c.clean && c.name == "read" && c.decoded?.map (·.compress) == some r#"{"path":"12"}"#)
+    "GLM-4.7 required string"
+  let empty := parse v ts (#[151352, 878, 151353].map Glm47.reindex)
+  check (empty.output.calls[0]?.map (·.issues) == some #[.missing "path"])
+    "GLM-4.7 missing path"
+
 end Glm53.Tests
 
 def Glm53.Tests.run : IO Unit := do
@@ -104,5 +118,6 @@ def Glm53.Tests.run : IO Unit := do
       count := count+1
   Tests.check (count == 20) "fixture count"
   Tests.nested v
+  Tests.glm47 v
   Tests.unusual v (← IO.ofExcept <| Tools.parse "[{\"name\":\"get\"}]")
   IO.println s!"GLM-5.3 OK • {count} turns • {cuts} live & final cuts • 1000 mixed streams"

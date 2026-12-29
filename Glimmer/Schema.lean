@@ -150,6 +150,8 @@ def resolve (root : Json) : Nat → Json → Json
   | n+1, j =>
     match j.getObjValD "$ref", j.getObjValD "allOf" with
     | .str path, _ => resolve root n ((pointer root path).getD .null)
+    -- The empty conjunct adds no constraints. Keep the siblings on the parent.
+    | _, .arr #[.obj #[]] => j
     | _, .arr #[a] => resolve root n a
     | _, _ => j
 

@@ -76,6 +76,16 @@ LEAN_NUM_THREADS=4 lake env leanchecker --fresh Glm53
 
 Lean 验证的是纯解析库与以上数学定义的关系。模板文件确实如何渲染、官方 tokenizer 是否对应给定表、工具描述是否可信、OS 管道、编译器和 JSON Lines 封装不在定理的量化范围内。类型提示与本项目 JSON 文法也没有被证明等价于任意外部 JSON Schema 验证器。命令行只负责传输和序列化，接入时仍要做完整业务验证。
 
+## 用 GLM-4.7 的一次调用检查参数语义
+
+给 `read` 的参数声明加上 `"allOf": [{}]`，之前的解析器会把路径 `"12"` 变成数字 `12`，也会漏报缺少必填键 `path`。空对象接受所有值，和它取交集应该保留原有约束。之前规范和实现共用根 schema 解析，两边都会丢掉同层的 `properties` 和 `required`。
+
+[独立定义](../Glm53/Spec/Glm47.lean)固定一个工具和一个键，只考虑键缺失、字符串和整数。`Candidate` 要求源参数满足约束，且正向渲染得到观察到的原文。`allOf_empty` 和 `candidates_congruent` 说明加上这条约束不改变候选集合。允许字符串和整数时，每个整数都有一个渲染结果相同的字符串，见 `ambiguous_integer`。
+
+[parse_required_string](../Glm53/Proof/Glm47.lean) 把候选集合和 Kaze 的 `Parser.collected` 接起来。对一次规范调用、一个必填字符串键，任意分块下，有无根级 `allOf: [{}]` 都得到同一个调用。键存在时 `decoded?` 保留原文，包括空字符串。键缺失时得到 `missing`。这个定理没有假设解析器已经选对了字段类型。联合类型的消歧策略和一般的 JSON Schema 组合仍在证明范围之外。
+
+输入从 `<tool_call>` 开始，到 `</tool_call>` 结束。工具名满足名称语法，名称、键和值的普通 token 必须展开为原始字节。[GLM-4.7 的官方模板和词表](https://huggingface.co/zai-org/GLM-4.7/tree/602d01efcdd332c5238ca4bcede555defbe83eb7)中，前 151,329 个普通 token 和仓库的 GLM-5.3 词表前缀逐项相同。证明中的 `reindex` 把后续控制 ID 加 3,491，再调用现有解析器。[回归样例](../Glm53Checks.lean)使用官方模板生成的 ID。词表比对是外部检查，`glm53` 命令行仍然接收 GLM-5.3 ID。
+
 ## 独立测试
 
 * [export_glm53.py](../scripts/export_glm53.py) 反转官方 ByteLevel 字节映射，核对所有普通词片、36 个附加 ID、两份配置中的停止 ID、字节覆盖以及整份词表。可单独运行 `python3 scripts/export_glm53.py --check /models/target`。
