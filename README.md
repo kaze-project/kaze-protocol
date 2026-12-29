@@ -1,9 +1,20 @@
-# Kaze Protocol
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/kaze-protocol-logo-dark.svg">
+    <img src="docs/assets/kaze-protocol-logo-light.svg" width="288" alt="Kaze Protocol">
+  </picture>
+</h1>
 
-Kaze parses a stream of token IDs into reasoning, visible text and tool calls.
-Each parser is a Lean 4 library with a JSON Lines CLI and machine-checked proofs.
+**Kaze Protocol is a formally verified specification and reference implementation for LLM tool calling.**
 
-## Try a truncated tool call
+It defines how to turn token IDs into reasoning, visible text and function calls.
+Lean 4 proves that each streaming parser agrees with its model's specification, even if a response ends halfway through an argument.
+
+[Documentation](https://kaze-project.org/docs/protocol) · [Quickstart](#quickstart) · [Parsers](#parsers) · [Proofs](#what-lean-proves) · [SGLang comparison](tests/sgl/README.md)
+
+## Quickstart
+
+What should a client receive when a model completes one tool call and hits its token limit during the next?
 
 Install [Elan](https://github.com/leanprover/elan) and run these commands from the repository root.
 The [pinned toolchain](lean-toolchain) builds and tests all four parsers without model weights.
@@ -14,33 +25,42 @@ lake test
 .lake/build/bin/glm53 < examples/glm53/cutoff.jsonl
 ```
 
-The [sample](examples/glm53/cutoff.jsonl) calls `read` twice. In the last response, call 0 is complete with
-`{"path": "src/lib.py", "lines": [1, 20]}`. Call 1 stops at `tests/test` and reports `complete=false`.
-The turn ends with `status.fault="incompleteTool"`. Replay [the full stream](examples/glm53/stream.jsonl)
-to see the second path reach `tests/test_main.py`.
+The [sample](examples/glm53/cutoff.jsonl) calls `read` twice. The final response reports `status.fault="incompleteTool"`.
+
+| Call | Result at the token limit |
+| --- | --- |
+| 0 | Complete with `{"path": "src/lib.py", "lines": [1, 20]}` |
+| 1 | Incomplete with a path preview of `tests/test` |
+
+Replay [the full stream](examples/glm53/stream.jsonl) to see the second path reach `tests/test_main.py`.
 
 Start a new parser for each turn with its tool declarations. Feed only newly generated token IDs, preserving special tokens.
 Append `arguments` by call `index`, including any final events from `finish`.
 Before executing a tool, check completion, validate the full schema and enforce permissions in your application.
 
-## Constrain a GLM-5.3 call
+## Constrained decoding with XGrammar
 
-After `<tool_call>read`, should the sampler allow a colon? With only `read(path: string)`
-registered, the next ID must be the dedicated `<arg_key>`. A colon inside the path is data.
+After `<tool_call>read`, should GLM-5.3 be allowed to generate a colon?
+With only `read(path: string)` registered and one call required, the next ID must be
+`154847` (`<arg_key>`). Four ordinary tokens can spell the same tag, but only the
+dedicated ID opens a key. Inside the path, a colon is data.
 
-Kaze can export an XGrammar rule and compute a [reference next-token mask](docs/GLM53.md#constrained-generation)
-for one required call with string arguments. The [CPU example](examples/glm53/generate.py)
-gives the colon the highest score, masks before sampling and streams the chosen IDs back to Kaze.
+Kaze exports a grammar for XGrammar and computes a [reference next-token mask](docs/GLM53.md#constrained-generation).
+The [CPU example](examples/glm53/generate.py) gives the colon the highest score.
+XGrammar masks it before sampling. Kaze parses the sampled IDs as `read {"path": "src"}`.
 
 ```sh
 lake build glm53
 uv run --no-project --python 3.12 --with xgrammar==0.2.9 python examples/glm53/generate.py
 ```
 
-Lean proves [prefix viability and argument recovery](docs/GLM53-VERIFICATION.md#generation-guarantees)
-for the reference matcher. A separate test compares its masks with XGrammar.
+Generation currently covers one GLM-5.3 call with required string fields in the order listed in `required`.
+Lean proves [which prefixes can still complete and which arguments the parser recovers](docs/GLM53-VERIFICATION.md#generation-guarantees).
+A separate [integration test](tests/glm53/generation.py) compares the reference masks with XGrammar.
 
 ## Parsers
+
+Each parser ships as a Lean 4 library and a JSON Lines CLI.
 
 | Model and guide | CLI | Protocol | Resources |
 | --- | --- | --- | --- |
@@ -65,8 +85,13 @@ Recovering the original call also depends on the template. For [valid DeepSeek m
 the decoded object preserves key order and whitespace in keys. For [Kimi](Kimi/Proof/Ambiguity.lean),
 two different argument lists can produce identical text once control tokens are converted to ordinary bytes.
 
-The proofs cover the Lean parsers. Separate tests check tokenizer data, chat templates and JSON Lines.
-The [SGLang comparison](tests/sgl/README.md) replays the same calls against a pinned upstream revision.
+### Test a serving stack
+
+Start with a structured call and render it with the model's chat template. Replay the tokens or text
+in different chunk sizes and compare the reconstructed names, types and values with the original call.
+The [SGLang comparison](tests/sgl/README.md) uses a pinned upstream revision and separates
+parser disagreements from information lost during rendering.
+Tokenizer data, external templates and JSON Lines transport are tested separately from the Lean proofs.
 
 ### Is `12` a string or an integer?
 
