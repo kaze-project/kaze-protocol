@@ -39,6 +39,7 @@ run_cmd do
 #print axioms DeepSeek.Parser.output_irrevocable
 #print axioms DeepSeek.Parser.after_terminal
 #print axioms DeepSeek.Parser.template_roundtrip
+#print axioms DeepSeek.Parser.template_object
 #print axioms DeepSeek.Parser.template_eos
 #print axioms DeepSeek.parse_template_eos
 #print axioms DeepSeek.Parser.arguments_exact

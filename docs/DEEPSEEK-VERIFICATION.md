@@ -147,6 +147,7 @@ Rust 参考测试还演示了把 `string="false"` 下的非法 JSON 退回成字
 | `clean` 和 `candidate` 分别满足 [独立的字段和注册条件](../DeepSeek/Spec/Checks.lean) 及停止、外层确认条件 | [Spec.checked_iff、Parser.clean_iff、candidate_iff、candidate_decodes](../DeepSeek/Proof/Checks.lean) |
 | 按需查询的对象恰好由对应参数串解码得到，两个可选接口的返回条件分别等价于 `complete` 和 `candidate` | [Call.object_iff、Parser.object_available、Result.candidate?_iff、Parser.candidate_available](../DeepSeek/Proof/Access.lean) |
 | 对象中的键、顺序和值恰好是各个采用字段独立解码的结果。按键查询只返回首次出现的值，缺少的键一定查不到 | [Embedded.State.read_value](../DeepSeek/Proof/Embedded.lean)、[Spec.Summary.object_exact、Parser.object_fields、lookup_exact](../DeepSeek/Proof/JsonObject.lean) |
+| 对满足 `Message.Valid` 的模板输入，按原始调用索引取出的 JSON 对象逐项保留源消息的键和顺序，包括键内和首尾的空格。字符串取原文，其他值独立解码 | [Parser.template_object](../DeepSeek/Proof/JsonObject.lean) |
 | 对于以后完整的调用，早期字符串预览一定是实际查询结果的前缀。显式 JSON 预览是某个完整原文的前缀，该原文独立解码后等于查询结果 | [Parser.preview_object](../DeepSeek/Proof/JsonObject.lean) |
 | UTF-8 至多余 3 字节，正文、值分别至多余 10、13 个协议原子。实时正文和参数预览恰好发布除最长候选后缀外的全部标量 | [Parser.lookahead_bound](../DeepSeek/Proof/Bounds.lean)、[Parser.content_timely、preview_timely](../DeepSeek/Proof/Latency.lean) |
 

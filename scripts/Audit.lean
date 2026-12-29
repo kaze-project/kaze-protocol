@@ -96,6 +96,7 @@ run_cmd do
 #print axioms Kimi.Parser.name_ready
 #print axioms Kimi.Parser.calls_ready
 #print axioms Kimi.Spec.ambiguity
+#print axioms Kimi.Spec.no_text_decoder
 #print axioms Kimi.Parser.undecided
 #print axioms Kimi.Parser.blockClosed_iff
 #print axioms Kimi.Parser.blockClosed_closed

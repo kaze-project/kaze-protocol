@@ -58,6 +58,7 @@ uv run --with-requirements tests/kimi/requirements.txt scripts/verify_kimi.sh /m
 
 - [Prompt](../Kimi/Proof/Prompt.lean) 的 `Mode.ofPrompt_iff` 给出提示词识别的充要条件。任意历史后必须以 OPEN、至多 8 个普通 rank 拼成的 `think` 或 `response`、SEP 结束。[Ambiguity](../Kimi/Proof/Ambiguity.lean) 证明裸文本前缀可同时属于两种合法续写。`Parser.undecided` 刻画 `auto` 在这种情况下的空输出和未判定长度。
 - [Attribute](../Kimi/Proof/Attribute.lean)、[Render](../Kimi/Proof/Render.lean)、[Channels](../Kimi/Proof/Channels.lean) 和 [Publish](../Kimi/Proof/Publish.lean) 分别证明属性还原、工具块、通道以及调用历史与源消息的对应。
+- [Spec.no_text_decoder](../Kimi/Proof/Ambiguity.lean) 给出两个合法参数块。一个只有字段 `a`，值里写着结束标签和字段 `b` 的开始标签。另一个有 `a`、`b` 两个字段。把控制 ID 转成普通文本后两者字节完全相同，任何只读文本的解析器都无法同时还原这两份 JSON。
 - [Template](../Kimi/Proof/Template.lean) 的 `Parser.template_roundtrip`、`template_before_end` 和 `parse_template` 覆盖已知预填、未知预填、显式通道和可带名字的完整 assistant 消息。要求工具名非空，输入展开与指定渲染一致。允许任意工具集、任意多次调用、任意 Unicode 字符串、任意原始值和分块，包括需要标错的参数。完整 EOM 后可接任意尾部。
 - [Prefix](../Kimi/Proof/Prefix.lean) 的 `Parser.template_prefix` 只要求当前输入展开为渲染前缀，未到达的后缀无需能被词表编码。`name_ready` 证明调用头 SEP 处已有名字和新槽位，`calls_ready` 证明每次闭合即可得到该调用的最终内容和判定，无需等待工具区块结束。
 - [Latency](../Kimi/Proof/Latency.lean) 的 `Parser.text_now`、`field_now`、`raw_now` 给出具体 `feed` 的单次交付等式。给定相应的通道或开放值状态，只要本次解码得到非空的连续普通文本，就在本次返回该段。允许标量跨输入边界。[Bounds](../Kimi/Proof/Bounds.lean) 证明 `heldBytes ≤ 3`，且已知模式下 `unresolved = 0`。任意长的属性、未知起始通道、JSON 嵌套或键集合没有固定内存上界。

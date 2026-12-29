@@ -1,6 +1,7 @@
 import DeepSeek.Proof.Embedded
 import DeepSeek.Proof.Access
 import DeepSeek.Proof.Preview
+import DeepSeek.Proof.Template
 
 /-!
 The whole assembled JSON object decodes to the chosen fields **in order**.
@@ -289,4 +290,34 @@ theorem preview_object (xs : List (Array TokenId)) (pre : flatten xs <+: flatten
     exact value.symm
 
 end Parser
+
+open Spec.Template
+
+/-- The decoded object contains the original ordered keys, including
+whitespace. Each value is either the exact string or standalone JSON. -/
+theorem Parser.template_object (v : Vocab) (ts : Tools) (m : Mode)
+    (chunks : List (Array TokenId)) (e : Option End) (msg : Message) (r : End)
+    (valid : msg.Valid)
+    (source : Spec.expand v (flatten chunks) ++ Spec.terminate e = Spec.Template.wire msg m r)
+    (i : Nat) (u : Use) (atI : msg.calls[i]? = some u) :
+    ∃ c, ((new v ts m).collected chunks e).output.calls[i]? = some c ∧
+      c.object? = some (Glimmer.Json.mkObj (u.args.map fun a =>
+        (a.key, if a.string then .str (spell a.value)
+                else (Glimmer.Json.parse (spell a.value)).toOption.getD .null))) := by
+  have h := template_roundtrip v ts m chunks e msg r valid source
+  obtain ⟨c, found, _, _, body, ok, _⟩ := h.call i u atI
+  have hu := valid u (List.mem_of_getElem? atI)
+  obtain ⟨_, _, text, complete, _⟩ := u.observed hu ts i
+  have good : (u.toInvocation.summary ts).valid = true := complete
+  have obj := Spec.Summary.object_exact _ (u.toInvocation.sound ts) good
+  refine ⟨c, found, (Call.object_iff _ _).mpr ⟨ok, ?_, _, rfl⟩⟩
+  rw [body, ← text]
+  rw [u.members_exact hu] at obj
+  refine obj.trans ?_
+  rw [List.map_map]
+  congr 2
+  apply List.map_congr_left
+  intro a _
+  cases b : a.string <;> simp [Argument.expected, Spec.Member.decoded, b, Glimmer.Json.parse_quote, Except.toOption]
+
 end DeepSeek

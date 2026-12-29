@@ -38,4 +38,35 @@ theorem Parser.undecided (v : Vocab) (ts : Tools) (chunks : List (Array TokenId)
   cases e <;> simp [terminate, Kaze.Rule.trace, utf8, Spec.read, Derivation.result,
     Derivation.status, Scan.position, endAt, stop, Grammar.atEnd, String.length_toList] <;> rfl
 
+namespace Spec
+
+/-- Detokenizing an argument block erases the distinction between XTML
+controls and the same UTF-8 spelling in an ordinary string. -/
+def argumentBytes (args : Args) : List UInt8 :=
+  args.render.flatMap fun
+    | .byte b => [b]
+    | .ctrl (.tag .opening) => "<|open|>".toByteArray.data.toList
+    | .ctrl (.tag .closing) => "<|close|>".toByteArray.data.toList
+    | .ctrl .sep => "<|sep|>".toByteArray.data.toList
+    | .ctrl _ => []
+
+/-- Even a whole, valid block with distinct keys does not determine the
+arguments once control IDs have been erased. A literal close followed by
+a complete opening header can also be a real field boundary. -/
+theorem no_text_decoder :
+    ¬ ∃ decode : List UInt8 → String, ∀ fs : List Field,
+      (Args.fields fs).problem = none →
+      decode (argumentBytes (.fields fs)) = (Args.fields fs).text := by
+  let one : List Field := [⟨"a", .string,
+    "x<|close|>argument<|sep|><|open|>argument key=\"b\" type=\"string\"<|sep|>y"⟩]
+  let two : List Field := [⟨"a", .string, "x"⟩, ⟨"b", .string, "y"⟩]
+  rintro ⟨decode, exactArgs⟩
+  have same : argumentBytes (.fields one) = argumentBytes (.fields two) := by rfl
+  have different : (Args.fields one).text ≠ (Args.fields two).text := by
+    simp only [one, two, Args.text, objectText, interior, List.map, Field.member, Field.value,
+      Glimmer.JsonText.quote, Glimmer.JsonText.escape, String.foldl_eq_foldl_toList]
+    decide
+  exact different ((exactArgs one rfl).symm.trans ((congrArg decode same).trans (exactArgs two rfl)))
+
+end Spec
 end Kimi
