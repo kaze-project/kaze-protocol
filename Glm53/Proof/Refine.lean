@@ -32,8 +32,9 @@ theorem string_admitted (p : Property) (h : p.plan ≠ .json) : p.mismatch .stri
 theorem forced_value (p : Property) (s : String) (e : p.plan = .infer)
     (h : (cursor s).forced p.alternatives = true) :
     value p s = stringValue s := by
-  simp only [value, e, stringValue]
-  exact Glimmer.JsonText.Cursor.forced_text _ _ h
+  rw [value, e]
+  simp only [Glimmer.JsonText.Cursor.forced_text _ _ h]
+  rfl
 
 def smallField (k : String) (p : Property) (s : String) : Field :=
   match p.plan with

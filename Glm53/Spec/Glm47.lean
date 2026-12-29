@@ -56,11 +56,98 @@ theorem required_string (wire : Option String) (x : Argument) :
     Candidate .requiredString wire x ↔ ∃ s, wire = some s ∧ x = .string s := by
   cases x <;> simp [Candidate, Valid, render, eq_comm]
 
+def stringOrInteger := Schema.anyOf .requiredString .requiredInteger
+
 /-- Every integer has a distinct string preimage under the union. -/
 theorem ambiguous_integer (n : Int) :
-    let choices := Candidate (.anyOf .requiredString .requiredInteger) (some (toString n))
+    let choices := Candidate stringOrInteger (some (toString n))
     choices (.string (toString n)) ∧ choices (.integer n) ∧
       Argument.string (toString n) ≠ .integer n := by
-  simp [Candidate, Valid, render]
+  simp [Candidate, stringOrInteger, Valid, render]
+
+def Ambiguous (s : Schema) (wire : Option String) : Prop :=
+  ∃ x y, Candidate s wire x ∧ Candidate s wire y ∧ x ≠ y
+
+/-- Policy is separate from validity. Only an actual integer candidate
+can displace the string candidate. -/
+def Preferred (wire : Option String) (x : Argument) : Prop :=
+  Candidate stringOrInteger wire x ∧
+    ∀ n, Candidate stringOrInteger wire (.integer n) → x = .integer n
+
+theorem union_candidates (wire : Option String) (x : Argument) :
+    Candidate stringOrInteger wire x ↔
+      (∃ s, wire = some s ∧ x = .string s) ∨
+      (∃ n : Int, wire = some (toString n) ∧ x = .integer n) := by
+  cases x <;> simp [Candidate, stringOrInteger, Valid, render, eq_comm]
+
+theorem ambiguous_iff (wire : Option String) :
+    Ambiguous stringOrInteger wire ↔ ∃ n : Int, wire = some (toString n) := by
+  constructor
+  · rintro ⟨x, y, hx, hy, ne⟩
+    rcases (union_candidates ..).mp hx with ⟨s, rfl, rfl⟩ | ⟨n, h, _⟩
+    · rcases (union_candidates ..).mp hy with ⟨t, h, rfl⟩ | ⟨n, h, _⟩
+      · exact False.elim (ne (congrArg _ (Option.some.inj h)))
+      · exact ⟨n, h⟩
+    · exact ⟨n, h⟩
+  · rintro ⟨n, rfl⟩
+    exact ⟨_, _, ambiguous_integer n⟩
+
+private theorem unsigned (m n : Nat) (eq : m.repr = n.repr) : m = n := by
+  simpa [Nat.repr_eq_ofList_toDigits] using congrArg (fun s : String =>
+    Nat.ofDigitChars 10 s.toList 0) eq
+
+private theorem sign (m n : Nat) : m.repr ≠ "-" ++ n.repr := by
+  intro eq
+  have h := congrArg String.toList eq
+  rw [Nat.repr_eq_ofList_toDigits, String.toList_ofList, String.toList_append] at h
+  have mem : '-' ∈ Nat.toDigits 10 m := by rw [h]; exact .head _
+  have := Nat.isDigit_of_mem_toDigits (by decide) (by decide) mem
+  contradiction
+
+theorem integer_injective {m n : Int} (h : toString m = toString n) : m = n := by
+  cases m <;> cases n <;> simp [Int.repr] at h ⊢
+  · exact congrArg Int.ofNat (unsigned _ _ h)
+  · exact sign _ _ h
+  · exact sign _ _ h.symm
+  · exact Nat.succ.inj (unsigned _ _ h)
+
+theorem preferred_integer (n : Int) (x : Argument) :
+    Preferred (some (toString n)) x ↔ x = .integer n := by
+  constructor
+  · intro h
+    exact h.2 n (ambiguous_integer n).2.1
+  · rintro rfl
+    refine ⟨(ambiguous_integer n).2.1, ?_⟩
+    intro m h
+    exact congrArg Argument.integer (integer_injective (Option.some.inj h.2).symm)
+
+theorem preferred_string (s : String) (unique : ¬ ∃ n : Int, s = toString n) (x : Argument) :
+    Preferred (some s) x ↔ x = .string s := by
+  have noInt (n : Int) : s ≠ toString n := fun h => unique ⟨n, h⟩
+  simp [Preferred, union_candidates, noInt, -Int.toString_eq_repr]
+
+theorem preferred_unique_iff (wire : Option String) :
+    (∃ x, ∀ y, Preferred wire y ↔ y = x) ↔ wire.isSome = true := by
+  cases wire with
+  | none =>
+    simp only [Option.isSome_none, Bool.false_eq_true, iff_false]
+    rintro ⟨x, h⟩
+    have preferred := (h x).mpr rfl
+    simp [Preferred, union_candidates] at preferred
+  | some s =>
+    refine iff_of_true ?_ rfl
+    by_cases h : ∃ n : Int, s = toString n
+    · obtain ⟨n, rfl⟩ := h
+      exact ⟨_, preferred_integer n⟩
+    · exact ⟨_, preferred_string s h⟩
+
+theorem no_negative_zero (n : Int) : toString n ≠ "-0" := by
+  cases n with
+  | ofNat m => exact sign m 0
+  | negSucc m =>
+    intro h
+    change "-" ++ (m+1).repr = "-" ++ (0 : Nat).repr at h
+    have eq := unsigned (m+1) 0 (by simpa using h)
+    contradiction
 
 end Glm47

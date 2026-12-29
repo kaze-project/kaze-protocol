@@ -52,7 +52,11 @@ theorem value_valid (p : Property) (s : String) :
   cases e : p.plan with
   | string => simpa [value,e]
   | json => cases h : Glimmer.JsonText.classify s <;> simp [value,e,h,quote]
-  | infer => simpa [value,e] using Glimmer.encode_valid p.alternatives s
+  | infer =>
+    simp only [value, e, Property.disambiguate]
+    split
+    · exact quote
+    · exact Glimmer.encode_valid p.alternatives s
 
 private theorem members_valid (root : Json) (seen : List String) (args : List Argument) :
     ∀ x ∈ members root seen args, Glimmer.JsonText.Cursor.Member x := by

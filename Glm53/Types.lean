@@ -51,6 +51,14 @@ def alternatives (p : Property) : Hint :=
 
 def mismatch (p : Property) (k : Kind) : Bool := !Glimmer.Hint.admits p.hint k
 
+/-- A template integer is unpadded and zero has no sign. When a string
+can also be sent, keep the only source spelling that could produce it.
+Unrestricted JSON numbers have different rendering rules. -/
+def disambiguate (p : Property) (raw : String) (v : Encoded) : Encoded :=
+  if v.kind == .integer && p.mismatch .number && (v.json != raw || raw == "-0") then
+    ⟨.string, Glimmer.JsonText.quote raw⟩
+  else v
+
 end Property
 
 namespace JsonPrefix

@@ -10,13 +10,17 @@ open Glimmer.JsonText (classify quote)
 
 /-- A typed value whose rendering can be read without a type collision.
 For strings, the raw spelling may not also be an admitted non-string.
-For non-strings the template uses JSON, with no outer padding. -/
+For non-strings the template uses JSON, with no outer padding. When the
+numeric alternative is restricted to integers, zero renders as "0". -/
 inductive Represents (p : Property) (s : String) : Encoded → Prop where
   | string (allowed : Hint.admits p.hint .string = true)
       (distinct : ∀ k, classify s = some k → k ≠ .string → Hint.admits p.hint k = false) :
       Represents p s ⟨.string,quote s⟩
   | json (k : Kind) (allowed : Hint.admits p.hint k = true) (other : k ≠ .string)
-      (kind : classify s = some k) (tight : s.trimAscii.copy = s) : Represents p s ⟨k,s⟩
+      (kind : classify s = some k) (tight : s.trimAscii.copy = s)
+      (zero : k = .integer → Hint.admits p.hint .string = true →
+        Hint.admits p.hint .number = false → s ≠ "-0") :
+      Represents p s ⟨k,s⟩
 
 private theorem only (p : Property) (h : p.plan = .string) {k : Kind}
     (admitKind : Hint.admits p.hint k = true) : k = .string := by
@@ -53,7 +57,7 @@ theorem infer_value (p : Property) (s : String) (h : p.plan = .infer) :
       match classify s with
       | none => stringValue s
       | some k => if k == .string || !Hint.admits p.hint k then stringValue s
-                  else ⟨k,s.trimAscii.copy⟩ := by
+                  else p.disambiguate s ⟨k,s.trimAscii.copy⟩ := by
   have facts : Hint.onlyString p.alternatives = false ∧ Hint.hasString p.alternatives = true := by
     cases e : p.hint with
     | none => simp only [Property.alternatives,e]; exact ⟨rfl,rfl⟩
@@ -66,6 +70,8 @@ theorem infer_value (p : Property) (s : String) (h : p.plan = .infer) :
     ← Glimmer.JsonText.Cursor.classify_trim,facts.1,Bool.false_eq_true,↓reduceIte]
   cases eq : classify s <;>
     simp [Glimmer.Hint.keepsRaw, facts.2, alternatives, stringValue]
+  · rfl
+  split <;> rfl
 
 theorem value_exact (p : Property) (s : String) (v : Encoded) (rep : Represents p s v) :
     value p s = v := by
@@ -82,11 +88,15 @@ theorem value_exact (p : Property) (s : String) (v : Encoded) (rep : Represents 
         by_cases eq : k = .string
         · simp [eq,stringValue]
         · simp [distinct k e eq,stringValue]
-  | json k allowed other kind tight =>
+  | json k allowed other kind tight zero =>
     cases hp : p.plan with
     | string => exact False.elim (other (only p hp allowed))
     | json => simp [value,hp,kind]
-    | infer => simp [infer_value p s hp,kind,other,allowed,tight]
+    | infer =>
+      have str := string_admitted p (by simp [hp])
+      simp [Property.mismatch] at str
+      simp [infer_value p s hp,kind,other,allowed,tight,Property.disambiguate,Property.mismatch]
+      grind
 
 
 /-- Ordered, typed source dictionary and its raw rendering. -/

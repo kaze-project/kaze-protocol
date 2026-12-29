@@ -85,7 +85,7 @@ def endValue (n : Nat) (c : Context) : Field → Packet
     | none => fail n (.value c (.json k p q)) .invalidJson
     | some t => advance n (.arguments c) [.endParameter n k t "" (p.mismatch t)]
   | .infer k p s q =>
-    let t := Glimmer.encodeClassified p.alternatives s q.finish
+    let t := p.disambiguate s (Glimmer.encodeClassified p.alternatives s q.finish)
     advance n (.arguments c) [.endParameter n k t.kind t.json (p.mismatch t.kind)]
 
 /-- A character from ordinary BPE bytes can never be a tag. -/

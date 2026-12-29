@@ -35,7 +35,7 @@ def value (p : Property) (s : String) : Encoded :=
     match Glimmer.JsonText.classify s with
     | some k => ⟨k, s⟩
     | none => stringValue s
-  | .infer => Glimmer.encodeValue p.alternatives s
+  | .infer => p.disambiguate s (Glimmer.encodeValue p.alternatives s)
 
 def valid (p : Property) (s : String) : Bool :=
   p.plan != .json || (Glimmer.JsonText.classify s).isSome
