@@ -29,7 +29,7 @@ fn parse(x: Request, ds: Option<&DeepSeekOutput>) -> Result<Vec<Delta>, String> 
     let mut out = vec![];
     if x.parser == "deepseekv41" {
         let req = serde_json::json!({"messages":[{"role":"user","content":"test"}],
-            "chat_template_kwargs":{"thinking":x.thinking}});
+            "tools":x.tools, "chat_template_kwargs":{"thinking":x.thinking}});
         let mut p = ds
             .ok_or("DeepSeek replay requires tokenizer.json")?
             .for_request(&req, &Default::default(), true, true)?

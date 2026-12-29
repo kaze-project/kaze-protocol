@@ -136,6 +136,7 @@ def replay(parser, backend, text, tools, rust, *, c=None, recipe=None):
             assert c["tokens"][-1] == 1
             data = {
                 "ids": chunks(c["tokens"][:-1], mode),
+                "tools": c["tools"],
                 "thinking": c["mode"] == "thinking",
                 "eos": 1,
             }
