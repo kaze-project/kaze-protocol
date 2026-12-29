@@ -126,9 +126,8 @@ def canonical(x):
     return json.dumps(x, sort_keys=True, ensure_ascii=False, allow_nan=False)
 
 
-def replay(model, backend, c, text, tools, recipe, rust):
-    parser = PARSERS[model]
-    token_mode = model == "deepseek" and backend != "python"
+def replay(parser, backend, text, tools, rust, *, c=None, recipe=None):
+    token_mode = parser == "deepseekv41" and backend != "python"
     results = {}
     for mode in ["batch", "whole", "1", "17", "mixed"]:
         if token_mode and mode == "batch":
@@ -234,7 +233,7 @@ def main():
                 "results": {},
             }
             for backend in backends:
-                results = replay(model, backend, c, text, tools, recipe, rust)
+                results = replay(PARSERS[model], backend, text, tools, rust, c=c, recipe=recipe)
                 row["results"][backend] = results
                 stat = stats[model, backend, "extra" if suite == "extra" else "fixed"]
                 stat["n"] += 1

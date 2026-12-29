@@ -15,6 +15,8 @@ struct Request {
     #[serde(default)]
     batch: bool,
     #[serde(default)]
+    finish_with_text: bool,
+    #[serde(default)]
     ids: Vec<Vec<i64>>,
     #[serde(default)]
     thinking: bool,
@@ -23,12 +25,13 @@ struct Request {
 }
 type Delta = (usize, Option<String>, String);
 
-fn parse(x: Request, ds: &DeepSeekOutput) -> Result<Vec<Delta>, String> {
+fn parse(x: Request, ds: Option<&DeepSeekOutput>) -> Result<Vec<Delta>, String> {
     let mut out = vec![];
     if x.parser == "deepseekv41" {
         let req = serde_json::json!({"messages":[{"role":"user","content":"test"}],
             "chat_template_kwargs":{"thinking":x.thinking}});
         let mut p = ds
+            .ok_or("DeepSeek replay requires tokenizer.json")?
             .for_request(&req, &Default::default(), true, true)?
             .parser();
         for chunk in x.ids {
@@ -62,20 +65,22 @@ fn parse(x: Request, ds: &DeepSeekOutput) -> Result<Vec<Delta>, String> {
         }
         return Ok(out);
     }
-    let n = x.chunks.len();
-    let input = stream::iter(x.chunks.into_iter().chain([String::new()]).enumerate().map(
-        move |(i, text)| {
-            Ok::<_, ProcessorError>(DecodedChatEvent {
-                choice: 0,
-                text,
-                token_ids: vec![],
-                finish_reason: (i == n).then_some(ChatFinishReason::Stop),
-                logprobs: None,
-                prompt_tokens: 1,
-                completion_tokens: i as u64,
-            })
-        },
-    ));
+    let mut chunks = x.chunks;
+    if !x.finish_with_text {
+        chunks.push(String::new());
+    }
+    let n = chunks.len();
+    let input = stream::iter(chunks.into_iter().enumerate().map(move |(i, text)| {
+        Ok::<_, ProcessorError>(DecodedChatEvent {
+            choice: 0,
+            text,
+            token_ids: vec![],
+            finish_reason: (i + 1 == n).then_some(ChatFinishReason::Stop),
+            logprobs: None,
+            prompt_tokens: 1,
+            completion_tokens: i as u64,
+        })
+    }));
     let p = ChatResponseProcessor::new(Some(x.parser), None, Some(tools), None, false, true, 1);
     block_on(async {
         let mut events = p.process_stream(input);
@@ -94,14 +99,18 @@ fn parse(x: Request, ds: &DeepSeekOutput) -> Result<Vec<Delta>, String> {
     })
 }
 fn main() {
-    let data =
-        std::fs::read_to_string(std::env::args_os().nth(1).expect("tokenizer.json")).unwrap();
-    let formatter = ChatFormatter::deepseek_v4(true, Some(&data)).unwrap();
-    let ds = openai::ChatModel::for_formatter(&formatter)
-        .deepseek
-        .unwrap();
+    let ds = std::env::args_os().nth(1).map(|path| {
+        let data = std::fs::read_to_string(path).unwrap();
+        let formatter = ChatFormatter::deepseek_v4(true, Some(&data)).unwrap();
+        openai::ChatModel::for_formatter(&formatter)
+            .deepseek
+            .unwrap()
+    });
     for line in std::io::stdin().lock().lines() {
         let req = serde_json::from_str(&line.unwrap()).unwrap();
-        println!("{}", serde_json::to_string(&parse(req, &ds)).unwrap());
+        println!(
+            "{}",
+            serde_json::to_string(&parse(req, ds.as_ref())).unwrap()
+        );
     }
 }
